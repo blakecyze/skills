@@ -32,7 +32,7 @@ Write what the next session would otherwise get wrong or work out again. Git alr
 
 3. The user's taste is the easiest thing to lose. Quote their corrections: "too chime-y, more like glass".
 4. No secrets. Say where one lives, never what it is.
-5. If `git check-ignore .claude/handoff.md` prints nothing, add the path to `.git/info/exclude`.
+5. If `git check-ignore .claude/handoff.md` prints nothing, add the path to the file that `git rev-parse --git-path info/exclude` names.
 6. End with exactly: `Saved. Start the next session with: read .claude/handoff.md and continue`
 
 ## Resume

@@ -2,7 +2,10 @@
 
 ## 1.1.0
 
-- Lead with finding duplicates and choosing the real copy. Shorter instructions, same script.
+- Lead with finding duplicates and choosing the real copy. Shorter instructions.
+- Keep Decision and Shows text when a register is rebuilt on a branch that lacks the row.
+- Put the map in the checkout itself for submodules and worktrees of a bare clone. Before, it landed above the repository or inside `.git/modules`.
+- Refuse a tracked `map/` from a linked worktree too.
 
 ## 1.0.0
 

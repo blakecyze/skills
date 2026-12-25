@@ -15,7 +15,7 @@ In every voice the real thing is more specific than its imitation. When a line f
 
 ## Write like a developer
 
-The owner's shorthand is terse, specific, no filler.
+Terse, specific, no filler.
 
 - Lead with what changed or what it does. Background goes last or nowhere.
 - Numbers carry their conditions: "p95 4.2s to 610ms at 300 requests a second".

@@ -28,7 +28,7 @@ jobs:
 
       - name: Python tests
         run: |
-          for tests in skills/*/tests/* skills/wipe/tests; do
+          for tests in skills/*/tests/* skills/wipe/tests skills/map/tests; do
             if ls "$tests"/test_*.py > /dev/null 2>&1; then python3 -m unittest discover -s "$tests"; fi
           done
 

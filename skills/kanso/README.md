@@ -7,7 +7,7 @@ I kept watching agents write code that ran fine and still felt puffy: a helper u
 ## Install
 
 ```bash
-npx skills@latest add blakecyze/skills --skill kanso-audit still-broken kanso-context
+npx skills@latest add blakecyze/skills --skill kanso-audit still-broken kanso-context kanso-commit kanso-handoff kanso-unasked
 ```
 
 In Claude Code: `/plugin marketplace add blakecyze/skills`, then `/plugin install kanso@cyze`.
@@ -23,7 +23,7 @@ In Claude Code: `/plugin marketplace add blakecyze/skills`, then `/plugin instal
 | [kanso-handoff](skills/kanso-handoff/SKILL.md) | "I'm about to /clear" | Packs the session into one short file the next one can start from |
 | [kanso-unasked](skills/kanso-unasked/SKILL.md) | "what did you add that I didn't ask for" | Traces every changed line to your words and cuts what you reject |
 
-In Claude Code a small hook also lints each file as it is edited. It is silent when things pass. Set `KANSO_VERIFY_HOOK=0` to turn it off.
+In Claude Code a small hook also lints each file as it is edited. It is silent when things pass or no linter is installed. Set `KANSO_VERIFY_HOOK=0` to turn it off.
 
 ## Moving from 0.x
 

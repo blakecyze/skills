@@ -11,8 +11,9 @@ const HELP = `strobe: see and measure how a page moves.
   node strobe.mjs <url|file> --all                      Try every kind of control, list only the faults
   node strobe.mjs <url|file> --do "<actions>" [options]  Record one interaction and draw it
 
---all clicks, double-clicks, hovers, and scrolls, one level into whatever opens. It only runs on local pages, and
-leaves alone anything that sounds like delete, pay, send, or sign out. --scope SEL limits it to one part.
+--all clicks, double-clicks, hovers, and scrolls, one level into whatever opens. It only runs on local pages. Once it
+starts clicking, requests that could change data are blocked, dialogs are answered no, and anything that sounds like
+delete, pay, send, or sign out is left alone. A background GET that changes data still gets through. --scope SEL limits it.
 
 Actions, separated by semicolons and run on a frozen clock:
   click SEL · hover SEL · leave · focus SEL · press KEY · type TEXT · scroll PX · down SEL · up · wait MS
@@ -131,11 +132,12 @@ export function analyse(values, unit, events = [0]) {
 
 const CHANNELS = [['x', 1], ['y', 1], ['width', 1], ['height', 1], ['opacity', 0.04], ['rotate', 1]];
 
-async function record(browser, target, { size: [width, height], theme, before = [], actions, ms, watch, reducedMotion = false, shots = true, settle = 300 }) {
+async function record(browser, target, { guard, size: [width, height], theme, before = [], actions, ms, watch, reducedMotion = false, shots = true, settle = 300 }) {
   const page = await browser.page({ width, height, theme, reducedMotion, clock: true });
   await page.goto(target, { settle });
   for (const step of before) step.verb === 'wait' ? await new Promise(r => setTimeout(r, Number(step.rest))) : await act(page, step);
   if (before.length) await new Promise(r => setTimeout(r, 400));
+  if (guard) await page.guard();
   // Scroll targets into view before the clock stops so the scroll itself is not recorded.
   const aimed = actions.find(a => ['click', 'hover', 'down'].includes(a.verb));
   if (aimed) await centre(page, aimed.rest);
@@ -156,6 +158,7 @@ async function record(browser, target, { size: [width, height], theme, before = 
   }
   await run(ms);
   const problems = page.problems;
+  for (const b of page.blocked) guard.add(b);
   await page.close();
   return { frames, events, layout: [...layout], problems, view: [width, height] };
 }
@@ -221,6 +224,7 @@ function judge(tracks, take) {
 async function hoverEdges(browser, target, options, selector) {
   const page = await browser.page({ width: options.size[0], height: options.size[1], theme: options.theme, clock: true });
   await page.goto(target);
+  if (options.guard) await page.guard();
   const box = await centre(page, selector);
   await page.eval(() => window.__clock.freeze());
   const results = [];
@@ -264,7 +268,8 @@ async function pacing(browser, target, options, cpu) {
 
 /** Runs in the page: one selector for each kind of thing a person can click, skipping what is risky or leaves the page. */
 function controls(scope, known) {
-  const risky = /delete|remove|pay|buy|purchase|order|checkout|sign ?out|log ?out|unsubscribe|send|publish|deploy|reset/i;
+  const risky = /\b(delete|remove|erase|destroy|clear|wipe|discard|revoke|archive|trash|bin|uninstall|disconnect|deactivate|disable|cancel|terminate|kill|stop|restart|reset|revert|pay|buy|purchase|order(?! by)|checkout|subscribe|unsubscribe|donate|transfer|withdraw|sign ?out|log ?out|send|post|submit|publish|deploy|release|invite|approve|merge)\b/i;
+  const words = el => [el.textContent.trim().length < 60 || el.matches('button, [role=button]') ? el.textContent : '', el.getAttribute('aria-label'), el.title, el.id, el.getAttribute('class'), el.getAttribute('name'), el.querySelector('title')?.textContent].filter(Boolean).join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_\s]+/g, ' ');
   const path = el => {
     if (el.id) return `#${CSS.escape(el.id)}`;
     const parent = el.parentElement;
@@ -282,7 +287,7 @@ function controls(scope, known) {
     if (r.y >= 0 && r.bottom <= innerHeight && top && !el.contains(top) && !top.contains(el)) continue;
     if (el.localName === 'a' && !el.getAttribute('href')?.startsWith('#')) continue;
     const label = (el.getAttribute('aria-label') ?? el.textContent).trim().replace(/\s+/g, ' ').slice(0, 30);
-    if (risky.test(label)) { skipped.push(label); continue; }
+    if (risky.test(words(el))) { skipped.push(label || el.title || el.id || el.localName); continue; }
     const where = path(el);
     if (known?.includes(where)) continue;
     // Unlabelled siblings of one kind behave alike; separately labelled ids do not.
@@ -311,10 +316,13 @@ function controls(scope, known) {
 async function crawl(browser, target, options, scope) {
   const host = /^(file:|data:)|^https?:\/\/(localhost|127\.|\[::1\]|[\w-]+\.(local|test)\b)/;
   if (!host.test(toUrl(target))) throw new Fail('--all clicks things, so it only runs on local pages. Use --do for a live site.', 2);
+  options = { ...options, guard: new Set() };
   const look = async (actions, known) => {
     const page = await browser.page({ width: options.size[0], height: options.size[1], theme: options.theme });
     await page.goto(target, { settle: 250 });
-    for (const a of [...options.before, ...actions]) await act(page, a);
+    for (const a of options.before) await act(page, a);
+    await page.guard();
+    for (const a of actions) await act(page, a);
     await new Promise(r => setTimeout(r, actions.length ? 700 : 100));
     const found = await page.eval(controls, scope, known);
     await page.close();
@@ -356,7 +364,7 @@ async function crawl(browser, target, options, scope) {
   // Several recordings at once can starve each other, so a fault counts only if it comes back when recorded alone.
   const faults = [];
   for (const f of suspects.values()) if ((await attempt(f.job)).some(again => again.key === f.key)) faults.push({ text: f.text, how: f.how, times: f.times });
-  return { faults, tried: tried.length, runs: jobs.length + Math.min(12, nested.length), left: first.list.length - tried.length + Math.max(0, nested.length - 12), skipped: first.skipped };
+  return { faults, tried: tried.length, runs: jobs.length + Math.min(12, nested.length), left: first.list.length - tried.length + Math.max(0, nested.length - 12), skipped: first.skipped, blocked: [...options.guard] };
 }
 
 const travel = t => Math.max(...t.rows.map(r => Math.hypot(r[0] - t.rows[0][0], r[1] - t.rows[0][1])));
@@ -418,7 +426,7 @@ if (import.meta.main ?? process.argv[1]?.endsWith('strobe.mjs')) await main(HELP
       const r = await crawl(browser, target, options, args.scope);
       if (args.json) console.log(JSON.stringify(r, null, 1));
       else {
-        console.log(`Tried ${r.tried} kinds of control and 3 scrolls in ${r.runs} recordings.${r.left ? ` Left out ${r.left} more: narrow with --scope.` : ''}${r.skipped.length ? ` Not touched, sounds risky: ${[...new Set(r.skipped)].slice(0, 5).join(', ')}.` : ''}\n`);
+        console.log(`Tried ${r.tried} kinds of control and 3 scrolls in ${r.runs} recordings.${r.left ? ` Left out ${r.left} more: narrow with --scope.` : ''}${r.skipped.length ? ` Not touched, sounds risky: ${[...new Set(r.skipped)].slice(0, 5).join(', ')}.` : ''}${r.blocked.length ? ` Blocked so nothing could change: ${r.blocked.slice(0, 4).join(', ')}.` : ''}\n`);
         for (const f of r.faults) console.log(`PROBLEM ${f.text}${f.times > 1 ? ` (${f.times} recordings)` : ''}\n        ${f.how}`);
         console.log(r.faults.length ? '\nRun any line with --do to get its picture.' : 'Nothing measured looks wrong. Drags, page transitions, and entrance animations were not tried.');
       }

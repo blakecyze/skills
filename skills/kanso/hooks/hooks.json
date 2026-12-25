@@ -6,7 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/kanso-verify.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/kanso-verify.sh\"",
+            "timeout": 10
           }
         ]
       }

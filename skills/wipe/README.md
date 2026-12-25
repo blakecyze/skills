@@ -26,11 +26,11 @@ The skill accepts an optional verb, routes, and a note.
 - `show` writes a compare page for two versions and opens it. It offers wipe, side by side, onion skin, and diff modes.
 - `clip` renders `clip.mp4` and `clip.gif` that wipe through the versions. A receipt card can add measured numbers from the first and last versions.
 
-`embed` writes a standalone before/after snippet for docs, and `base` rebuilds an older git ref in a temporary worktree, which recovers a "before" when the edits have already started. Versions live in `.wipe/` at the project root, kept out of git through `.git/info/exclude`.
+`embed` writes a standalone before/after snippet for docs, and stops if the `--out` folder already holds files of the same names that Wipe did not write. `base` rebuilds an older git ref in a temporary worktree, which recovers a "before" when the edits have already started. Versions live in `.wipe/` at the project root, kept out of git through `.git/info/exclude`.
 
 The agent snaps a baseline before the first edit, then once per pass that changes what you see. It writes each note in your terms, such as "tightened card spacing", not as a diff summary. [wipe.py](skills/wipe/scripts/wipe.py) does the work, and `python3 wipe.py --help` lists every command.
 
-Litmus tests that the build works. Vitrine judges how work is shown. Wipe shows what changed between passes.
+Litmus checks whether your tests catch bugs. Vitrine judges how work is shown. Wipe shows what changed between passes.
 
 ## Requirements
 
@@ -48,7 +48,7 @@ Versions compare fairly only under the same conditions. Wipe checks viewport, th
 
 A receipt needs the first and last versions both measured on the same host and route. The card names the route and the host of the last version, labels numbers from localhost as a dev server, and labels a `file://` page as a local file. If the clip does not show the measured route, the card is left out with a note. The card says `production build` only when both versions were snapped with `--production`.
 
-The diff mode highlights changed pixels and gives no percentage. Wipe is not visual regression testing: it sets no thresholds and passes or fails nothing. Litmus owns QA.
+The diff mode highlights changed pixels and gives no percentage. Wipe is not visual regression testing: it sets no thresholds and passes or fails nothing.
 
 Unit tests run with `python3 -m unittest discover -s skills/wipe/tests -v` from the repository root.
 

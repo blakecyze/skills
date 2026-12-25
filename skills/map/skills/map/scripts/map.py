@@ -51,7 +51,9 @@ CWD = Path.cwd()
 
 
 def locate():
-    """The checkout root, and the map, which lives in the main checkout so worktrees share one."""
+    """The checkout root, and the map, which lives in the main checkout so worktrees share one.
+
+    A bare clone, a submodule or a separate git directory has no checkout around its git directory, so there the map stays in this one."""
     global CWD
     root = git("rev-parse", "--show-toplevel", check=False).strip()
     if not root:
@@ -59,12 +61,16 @@ def locate():
     common = (CWD / git("rev-parse", "--git-common-dir").strip()).resolve()
     # git prints paths relative to where it runs, and every path here is relative to the root.
     CWD = Path(root)
-    return Path(root), common.parent / "map"
+    home = common.parent
+    top, shared = (git("-C", str(home), "rev-parse", what, check=False).strip() for what in ("--show-toplevel", "--git-common-dir"))
+    if not top or Path(top).resolve() != home or (home / shared).resolve() != common:
+        home = Path(root)
+    return Path(root), home / "map"
 
 
 def foreign(map_dir):
     """A map is git-ignored, so tracked files mean someone else's folder, possibly a hostile one. Never read or write it."""
-    return map_dir.is_symlink() or bool(git("ls-files", "--", str(map_dir), check=False).strip())
+    return map_dir.is_symlink() or bool(git("-C", str(map_dir.parent), "ls-files", "--", "map").strip())
 
 
 def blob_id(path):
@@ -174,17 +180,22 @@ def table_cells(line):
     return [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
 
 
-def kept_column(path):
-    """Row key -> last cell of a register, so regenerating never loses what a person or agent wrote."""
+def kept_column(path, state, is_key):
+    """Row key -> last cell of a register, so regenerating never loses what a person or agent wrote.
+
+    Worktrees and branches share the page, and a row missing from this one may exist in the next, so the text also lives in the state."""
+    kept = dict(state.get("kept", {}).get(path.name, {}))
     if not path.exists():
-        return {}
-    kept = {}
+        return kept
     for line in path.read_text(encoding="utf-8").splitlines():
         cells = table_cells(line) if line.startswith("|") else []
-        if len(cells) >= 2 and cells[-1] and not set(cells[0]) <= set("-: "):
-            link = re.match(r"\[([^\]]+)\]\(", cells[0])
-            kept[link[1] if link else cells[0].strip("`")] = cells[-1]
-    return kept
+        if len(cells) < 2:
+            continue
+        link = re.match(r"\[([^\]]+)\]\(", cells[0])
+        key = link[1] if link else cells[0].strip("`")
+        if is_key(key):
+            kept[key] = cells[-1]
+    return {key: text for key, text in kept.items() if text}
 
 
 def cell(value):
@@ -360,7 +371,10 @@ def cmd_dupes(root, map_dir, args):
     if not args.write:
         return
     target = map_dir / DUPES_PAGE
-    decisions = kept_column(target)
+    state = load_state(map_dir)
+    decisions = kept_column(target, state, re.compile(r"[bsf]-[0-9a-f]{7}$").match)
+    state.setdefault("kept", {})[DUPES_PAGE] = decisions
+    save_state(map_dir, state)
     # A decision outlives the row limit, or the next regeneration would lose it.
     decided = [row for row in rows if decisions.get(row[1])]
     shown = decided + [row for row in rows if not decisions.get(row[1])][: max(REGISTER_ROWS // 3 - len(decided), 0)]
@@ -422,8 +436,15 @@ def cmd_images(root, map_dir, args):
         return
     target = map_dir / IMAGES_PAGE
     state = load_state(map_dir)
-    shows = kept_column(target)
-    moved = {blob: shows[path] for path, blob in state.get("images", {}).items() if path in shows}
+    shows = kept_column(target, state, lambda key: suffix(key) in IMAGES)
+    known = {path: blob for path, blob in state.get("images", {}).items() if path in shows}
+    moved = {blob: shows[path] for path, blob in known.items()}
+    # Text that followed its picture to a new path belongs there now. The rest waits for a branch that has the image.
+    settled = {(blob, shows.get(path) or moved.get(blob)) for path, blob in images.items()}
+    shows = {path: text for path, text in shows.items() if path in images or (known.get(path), text) not in settled}
+    state.setdefault("kept", {})[IMAGES_PAGE] = shows
+    state["images"] = {**{path: blob for path, blob in known.items() if path in shows}, **images}
+    save_state(map_dir, state)
     stored = sorted(p.relative_to(map_dir).as_posix() for p in (map_dir / "images").rglob("*") if suffix(p.name) in IMAGES) if (map_dir / "images").exists() else []
     out = [
         "# Images",
@@ -461,8 +482,6 @@ def cmd_images(root, map_dir, args):
             who = " ".join(f"`{u}`" for u in used[:2]) + (f" +{len(used) - 2}" if len(used) > 2 else "")
             out.append(f"| `{path}` | {rows[path]['kb']} | {who} | {cell(shows.get(path) or moved.get(images[path], ''))} |")
     target.write_text("\n".join(out) + "\n", encoding="utf-8")
-    state["images"] = images
-    save_state(map_dir, state)
     stamp(map_dir, files, [IMAGES_PAGE])
     print(f"wrote {target}")
 

@@ -53,6 +53,27 @@ class Second(unittest.TestCase):
         self.assertIn('== cursor ran out of time', out)
         self.assertLess(time.time() - began, 15)
 
+    def test_what_the_reviewer_started_is_stopped_too(self):
+        tool = self.temp / 'tools' / 'cursor-agent'
+        tool.write_text(f'#!/bin/bash\nbash -c \'sleep 47 & echo $! > "{self.temp}/child"; wait\' ; true\n')
+        self.run_it('main', 'cursor', SECOND_LIMIT='2')
+        child = int((self.temp / 'child').read_text())
+        time.sleep(0.5)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(child, 0)
+
+    def test_nested_repository_stays_behind(self):
+        nested = self.repo / 'nested'
+        nested.mkdir()
+        subprocess.run(['git', 'init', '-q'], cwd=nested, env=self.env, check=True)
+        (nested / '.gitignore').write_text('.env\n')
+        (nested / '.env').write_text('SECRET=2\n')
+        (self.temp / 'tools' / 'cursor-agent').write_text('#!/bin/bash\nls -aR; cat nested/.env\n')
+        code, out = self.run_it('main', 'cursor')
+        self.assertIn('left out the nested repository nested/', out)
+        self.assertNotIn('SECRET', out)
+        self.assertIn('b.py', out)
+
     def test_bad_input(self):
         self.assertEqual(self.run_it()[0], 2)
         self.assertEqual(self.run_it('nope')[0], 2)

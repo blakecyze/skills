@@ -57,7 +57,7 @@ Reply with what to do, or paste the line from the report: cut 2 3; keep 1; chang
 
 ## 5. Act on the reply
 
-- **cut:** run `cut <numbers>`. It reverses only those lines, saves an undo patch, and changes nothing if the lines have moved. Bare approval such as "yes" cuts nothing: ask which.
+- **cut:** run `cut <numbers>`. It reverses only those lines and saves an undo patch. Do it before any other edit: it refuses if a file it touches was edited since `collect`, and `undo` refuses if one was edited since the cut. If it names staged files, pass that on. Bare approval such as "yes" cuts nothing: ask which.
 - **change:** make the edit asked for, and nothing else.
 - **keep:** leave it. If `DECISIONS.md` exists, add a kept decision there with its reason.
 

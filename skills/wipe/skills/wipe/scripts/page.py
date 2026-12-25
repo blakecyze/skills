@@ -15,6 +15,8 @@ from pathlib import Path
 import store
 
 COMPONENT = Path(__file__).resolve().with_name("before-after.js")
+EMBED_FILES = ("before.png", "after.png", "before-after.js", "snippet.html")
+EMBED_MARK = "<!-- Wipe: "
 
 
 def label(version: dict) -> str:
@@ -62,6 +64,14 @@ def build_page(root: Path, manifest: dict, a: int | None = None, b: int | None =
     return out
 
 
+def is_embed(out: Path) -> bool:
+    """True when out holds a snippet Wipe wrote, so writing there again replaces only its own files."""
+    try:
+        return (out / "snippet.html").read_bytes().startswith(EMBED_MARK.encode())
+    except OSError:
+        return False
+
+
 def build_embed(root: Path, manifest: dict, a: int, b: int, route: str, out: Path) -> Path:
     """Write before.png, after.png, before-after.js and snippet.html into out. Returns the snippet."""
     run = store.run_dir(root, manifest["run"])
@@ -75,7 +85,7 @@ def build_embed(root: Path, manifest: dict, a: int, b: int, route: str, out: Pat
     la, lb = html.escape(label(va)), html.escape(label(vb))
     snippet = out / "snippet.html"
     snippet.write_text(
-        f"<!-- Wipe: {la} to {lb}. Keep the four files together, or change the paths. -->\n"
+        f"{EMBED_MARK}{la} to {lb}. Keep the four files together, or change the paths. -->\n"
         f'<before-after before="before.png" after="after.png" before-label="{la}" after-label="{lb}"\n'
         f'  position="50" aria-label="Compare {la} with {lb}"\n'
         f'  style="max-width:{width}px;border-radius:12px"></before-after>\n'

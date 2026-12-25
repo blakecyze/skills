@@ -19,7 +19,7 @@ is the new parser actually faster?
 why is this page slow, and prove the fix
 ```
 
-- [litmus-tests](skills/litmus-tests/SKILL.md) plants small bugs in a throwaway copy of the code you changed and lists the ones no test noticed. It also reruns a flaky test under six conditions and names the likely cause. Twelve languages, any test command.
+- [litmus-tests](skills/litmus-tests/SKILL.md) plants small bugs in a throwaway copy of the code you changed and lists the ones no test noticed. It also reruns a flaky test under six conditions and names the likely cause. Eleven languages, any test command.
 - [litmus-bench](skills/litmus-bench/SKILL.md) compares two commands, two functions, or two builds of a page. Runs are shuffled, each side is also compared with itself, and the answer is faster, slower, or too close to call.
 
 Needs Python 3.9 for tests, Node 22 for benchmarks, and a Chromium browser for pages. Installs nothing.

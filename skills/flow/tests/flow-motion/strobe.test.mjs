@@ -1,7 +1,8 @@
 // node --test   (needs Node 22 and a Chromium browser)
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -60,8 +61,36 @@ test('--all finds the restart without being told where to look', () => {
   assert.equal(good.status, 0, good.stdout + good.stderr);
 });
 
+test('a page whose scripts cannot run from disk is refused, not passed', () => {
+  const run = strobe(page('module.html', '<button id=b>Go</button><script type=module src=./app.js></script>'), '--all');
+  assert.equal(run.status, 1, run.stdout);
+  assert.match(run.stderr, /Serve its folder/);
+});
+
 test('--all will not press buttons on somebody else\'s site', () => {
   const run = strobe('https://example.com', '--all');
   assert.notEqual(run.status, 0);
   assert.match(run.stdout + run.stderr, /local/i);
+});
+
+test('--all cannot change anything on a real backend', async () => {
+  const wrote = [];
+  const server = createServer((req, res) => {
+    if (req.method !== 'GET' || req.url === '/logout') wrote.push(req.url);
+    res.setHeader('content-type', 'text/html');
+    res.end(`<!doctype html><meta charset=utf8><title>t</title><button onclick="fetch('/eliminar',{method:'POST'})">Eliminar</button>
+      <button id=go onclick="if(confirm('Really?'))fetch('/confirmed',{method:'POST'})">Tidy</button>
+      <button title="Delete project" onclick="fetch('/trash',{method:'POST'})">&#128465;</button>
+      <button id=beacon onclick="navigator.sendBeacon('/beacon','x')">Ping</button>
+      <button id=away onclick="location.href='/logout'">Bye</button><form method=post action=/form><button id=save>Go on</button></form>`);
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  const out = await new Promise(done => {
+    const child = spawn(process.execPath, [script, `http://127.0.0.1:${server.address().port}/`, '--all']); let text = '';
+    child.stdout.on('data', d => text += d); child.stderr.on('data', d => text += d); child.on('close', () => done(text));
+  });
+  server.close();
+  assert.deepEqual(wrote, [], out);
+  assert.match(out, /Blocked so nothing could change: .*POST \/eliminar/);
+  assert.match(out, /Not touched, sounds risky/);
 });

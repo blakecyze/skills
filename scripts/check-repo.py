@@ -27,9 +27,10 @@ for old, new in market.get("renames", {}).items():
         errors.append(f"rename {old} to {new} does not resolve")
 
 readme = (ROOT / "README.md").read_text()
-for path in re.findall(r"(?:\]\(|src=\")((?!https?:|#)[^)\"#]+)", readme):
-    if not (ROOT / path).exists():
-        errors.append(f"README.md links to {path}, which does not exist")
+for page in ("README.md", "evals/README.md"):
+    for path in re.findall(r"(?:\]\(|src=\")((?!https?:|#)[^)\"#]+)", (ROOT / page).read_text()):
+        if not (ROOT / page).parent.joinpath(path).exists():
+            errors.append(f"{page} links to {path}, which does not exist")
 for skill in sorted((ROOT / "skills").glob("*/skills/*/SKILL.md")):
     if str(skill.relative_to(ROOT)) not in readme:
         errors.append(f"README.md does not mention {skill.parent.name}")

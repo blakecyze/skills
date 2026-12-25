@@ -64,7 +64,7 @@ export async function launch({ args = [] } = {}) {
     try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 60 }); } catch { /* the OS clears its temp folder */ }
   };
   process.once('exit', cleanup);
-  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { cleanup(); process.exit(130); });
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => { cleanup(); process.exit(130); });
 
   const endpoint = await new Promise((ok, no) => {
     let log = '';
@@ -109,17 +109,32 @@ async function openPage({ send, listeners }, { width = 1280, height = 800, dpr =
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const cdp = (method, params) => send(method, params, sessionId);
   const problems = [];
+  let guarded = false;
   const on = (method, handler) => {
     const listener = message => { if (message.sessionId === sessionId && message.method === method) handler(message.params); };
     listeners.add(listener);
     return () => listeners.delete(listener);
   };
   on('Runtime.exceptionThrown', ({ exceptionDetails: d }) => problems.push(d.exception?.description?.split('\n')[0] ?? d.text));
-  on('Page.javascriptDialogOpening', () => cdp('Page.handleJavaScriptDialog', { accept: true }));
+  on('Page.javascriptDialogOpening', () => cdp('Page.handleJavaScriptDialog', { accept: !guarded }));
   await Promise.all([cdp('Page.enable'), cdp('Runtime.enable')]);
 
   const page = {
-    cdp, on, problems, width, height, dpr,
+    cdp, on, problems, width, height, dpr, blocked: new Set(),
+    /** From here on the page should not be able to change data on its server: it stays put, writes fail, sockets go quiet, and "Are you sure?" gets a no. */
+    async guard() {
+      guarded = true;
+      on('Fetch.requestPaused', ({ requestId, request, resourceType, frameId }) => {
+        const reads = /^(GET|HEAD|OPTIONS)$/i.test(request.method), leaves = resourceType === 'Document' && frameId === targetId;
+        if (!reads || leaves) page.blocked.add(`${request.method} ${request.url.replace(/^\w+:\/\/[^/]*/, '').split('?')[0]}`);
+        // An empty 204 leaves the page where it is, whether a form or a link tried to move it.
+        (leaves ? cdp('Fetch.fulfillRequest', { requestId, responseCode: 204 }) : reads ? cdp('Fetch.continueRequest', { requestId }) : cdp('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })).catch(() => { /* the page has closed */ });
+      });
+      await cdp('Network.enable');
+      await cdp('Network.setBypassServiceWorker', { bypass: true });
+      await cdp('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+      await page.eval(() => { WebSocket.prototype.send = () => {}; });
+    },
     async size(w, h, scale = page.dpr) {
       Object.assign(page, { width: w, height: h, dpr: scale });
       await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile });
@@ -141,6 +156,10 @@ async function openPage({ send, listeners }, { width = 1280, height = 800, dpr =
       const { errorText } = await cdp('Page.navigate', { url });
       if (errorText) throw new Fail(`Could not open ${url}: ${errorText}`);
       await loaded.finally(off);
+      // Browsers block module scripts on file:// pages, so the page would look fine and do nothing.
+      if (url.startsWith('file:') && await page.eval(() => !!document.querySelector('script[type=module][src]'))) {
+        throw new Fail('This page loads JavaScript modules, which browsers do not run from disk. Serve its folder (python3 -m http.server) and use the http://localhost address.');
+      }
       await page.eval(async ms => { await document.fonts?.ready; await new Promise(r => setTimeout(r, ms)); }, settle);
     },
     /** Runs a function in the page. Arguments and result must be JSON. */

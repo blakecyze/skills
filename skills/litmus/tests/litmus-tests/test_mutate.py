@@ -165,6 +165,18 @@ class Safety(Project):
         text = (self.dir / 'lib.py').read_text()
         return text != LIB and len(text) >= len(LIB) - 5
 
+    def test_a_linked_source_is_never_changed(self):
+        real = self.temp / 'shared.py'
+        real.write_text(LIB)
+        (self.dir / 'lib.py').unlink()
+        (self.dir / 'lib.py').symlink_to(real)
+        self.commit()
+        kept, touched = self.temp / 'kept.py', self.temp / 'touched'
+        kept.write_text(LIB)
+        self.run_it(f'cmp -s "{real}" "{kept}" || touch "{touched}"; {PY}', '--all')
+        self.assertFalse(touched.exists(), 'a bug was planted in the real file')
+        self.assertEqual(real.read_text(), LIB)
+
     def test_in_place_puts_the_file_back(self):
         self.assertIn('in place', self.run_it(PY, '--file', 'lib.py', '--in-place', code=4))
         self.assertEqual((self.dir / 'lib.py').read_text(), LIB)

@@ -337,7 +337,7 @@ class Repo:
                 raise Fail(f"{path} exists but could not be saved first.")
 
         # Half a restore is worse than a late interrupt.
-        held = {s: signal.signal(s, signal.SIG_IGN) for s in (signal.SIGINT, signal.SIGTERM)}
+        held = {s: signal.signal(s, signal.SIG_IGN) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
         try:
             keep_dirs = {p for f in target.files for p in parents(f)} | target.empty
             for path in remove:
