@@ -52,3 +52,18 @@ test('why names the rule that wins', async () => {
   const run = await proof('why', url, '.title', 'color');
   assert.match(run.out, /#wrap \.title/);
 });
+
+test('why settles a shorthand side by side, and border does not claim the radius', async () => {
+  writeFileSync(join(dir, 'app.css'), '#wrap .title { border: 0; padding-left: 9px; }\n.card { border-radius: 99px; padding: 4px; }\n.title { margin-inline: 7px; }\n');
+  const radius = await proof('why', url, '.title', 'border-radius');
+  assert.equal(radius.status, 0, radius.out);
+  assert.match(radius.out, /border-radius: 99px\n\nwins    border-radius: 99px\n +\.card/);
+  assert.doesNotMatch(radius.out, /border: 0/);
+  const padding = await proof('why', url, '.title', 'padding');
+  assert.match(padding.out, /wins    padding-left: 9px   \(only padding-left\)/);
+  assert.match(padding.out, /wins    padding: 4px   \(only padding-top, padding-right, padding-bottom\)/);
+  assert.match((await proof('why', url, '.title', 'margin-left')).out, /wins    margin-inline: 7px/);
+  const wrong = await proof('why', url, '.title', 'colour');
+  assert.equal(wrong.status, 2);
+  assert.match(wrong.out, /not a CSS property/);
+});
