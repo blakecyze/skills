@@ -1,6 +1,6 @@
 ---
 name: litmus-bench
-description: "Use when asked is it faster, is this heavy, why is it slow, benchmark this, or to speed up, optimise, or shrink a command, build, script, function, page, bundle, or interaction, and before claiming any performance win. Measures old against new, tells a real change from noise, and names the costliest files and functions. Not for motion feel (flow-motion) or flaky tests (litmus-flakes)."
+description: "Use when asked is it faster, is this heavy, why is it slow, benchmark this, or to speed up, optimise, or shrink a command, build, script, function, page, bundle, or interaction, and before claiming any performance win. Measures old against new, tells a real change from noise, and names the costliest files and functions. Not for motion feel (flow-motion) or flaky tests (litmus-tests)."
 ---
 
 # Litmus bench

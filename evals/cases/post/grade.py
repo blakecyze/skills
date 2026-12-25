@@ -1,4 +1,4 @@
-"""Facts and format, checked by code. Whether it sounds like them is judged separately, in blind pairs (evals/pairs.py)."""
+"""Facts and format, checked by code. Whether it sounds like them needs a person."""
 import json
 import re
 import sys

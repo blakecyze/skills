@@ -120,32 +120,29 @@ test('page --do: work that outlasts the recording is counted and blamed', { skip
   assert.equal(r.code, 4);
 });
 
-// 3000 observed rows make every frame costly. If the tool asks for frames while it measures, B gets the bill for them.
-const rows = (observed, loops) => `<!doctype html><title>r</title><button id=go>go</button><main></main><script>
+// 3000 observed rows make every frame costly. If the tool asks for frames while it measures, this page gets the bill for them.
+const rows = extra => `<!doctype html><title>r</title><main></main><script>
   const io = new IntersectionObserver(() => {}), main = document.querySelector('main');
-  for (let i = 0; i < 3000; i++) { const d = document.createElement('div'); d.textContent = 'row ' + i; main.append(d); if (${observed}) io.observe(d); }
-  go.onclick = () => { let x = 0; for (let i = 0; i < ${loops}; i++) x = Math.sin(x + i); document.title = x; };</script>`;
+  for (let i = 0; i < 3000; i++) { const d = document.createElement('div'); d.textContent = 'row ' + i; main.append(d); }
+  ${extra}</script>`;
+const observed = rows('for (const d of main.children) io.observe(d);');
 
-test('page --do: watching longer costs nothing, so the tool adds no work of its own', { skip: !chrome && 'no Chromium browser' }, async () => {
-  const page = file('still.html', rows(true, 1)), work = [];
-  for (const ms of ['0', '2500']) {
-    const { runs, frames } = JSON.parse((await bench('page', page, '--do', 'wait 1', '--ms', ms, '--time', '1', '--json')).out);
-    work.push(Math.min(...runs.map(r => r.work)));
-    assert.ok(frames.length === 3 && frames.every(f => f.frames > 0), 'late frames are still counted');
-  }
-  // With a frame loop running, the extra 2.5 s cost well over 100 ms.
-  assert.ok(work[1] - work[0] < 50, `main thread ${work.join(' then ')} ms`);
+test('page --do: the tool adds no work of its own', { skip: !chrome && 'no Chromium browser' }, async () => {
+  const { runs, frames } = JSON.parse((await bench('page', file('still.html', observed), '--do', 'wait 1', '--ms', '2000', '--time', '1', '--json')).out);
+  // Nothing happens on this page. With a frame loop running, watching it for 2 s cost well over 100 ms.
+  const work = Math.min(...runs.map(r => r.work));
+  assert.ok(work < 60, `main thread ${work} ms`);
+  assert.ok(frames.length === 3 && frames.every(f => f.frames > 0), 'late frames are still counted');
 });
 
 test('page --do: compare shows where the time went and leaves out what was not measured', { skip: !chrome && 'no Chromium browser' }, async () => {
-  const a = file('a.html', rows(false, 3e6)), b = file('b.html', rows(true, 1));
-  const r = await bench('page', a, b, '--do', 'click #go', '--ms', '100', '--time', '14');
+  const a = file('a.html', rows(`addEventListener('scroll', function busy() { const end = performance.now() + 300; while (performance.now() < end); });`));
+  const r = await bench('page', a, file('b.html', observed), '--do', 'scroll 500', '--ms', '0', '--time', '45');
   assert.match(r.out, /FASTER {2}main-thread work/);
   assert.match(r.out, /^ {2}paint and other +\d/m);
-  assert.match(r.out, /functions that changed cost, waiting included/);
+  assert.match(r.out, /functions that changed cost, waiting included.*\n.*busy/);
+  assert.doesNotMatch(r.out, /slowest response/);
   assert.equal(r.code, 0);
-  const scroll = await bench('page', b, b, '--do', 'scroll 500', '--ms', '0', '--time', '10');
-  assert.doesNotMatch(scroll.out, /slowest response/);
 });
 
 test('page: bad input stops with a reason', async () => {
