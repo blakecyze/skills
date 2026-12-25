@@ -103,6 +103,18 @@ async function served(browser, url, args) {
   return missing ? 4 : 0;
 }
 
+/** Runs in the page: the computed value, and which single properties each name sets, with logical names such as margin-inline turned into sides. */
+function longhands(selector, index, property, names) {
+  const el = document.querySelectorAll(selector)[index], now = getComputedStyle(el), scratch = document.createElement('i').style;
+  const [start, end] = now.direction === 'rtl' ? ['right', 'left'] : ['left', 'right'], side = { start, end }, edge = { start: 'top', end: 'bottom' };
+  const physical = l => !now.writingMode.startsWith('horizontal') || l.startsWith('--') ? l : l
+    .replace(/^border-(start|end)-(start|end)-radius$/, (_, b, i) => `border-${edge[b]}-${side[i]}-radius`)
+    .replace(/^(min-|max-)?inline-size$/, '$1width').replace(/^(min-|max-)?block-size$/, '$1height')
+    .replace(/inline-(start|end)/, (_, i) => side[i]).replace(/block-(start|end)/, (_, b) => edge[b]).replace(/^inset-/, '');
+  const expand = name => { if (name.startsWith('--')) return [name]; scratch.cssText = ''; scratch.setProperty(name, 'initial'); return [...new Set([...scratch].map(physical))]; };
+  return { value: now.getPropertyValue(property).trim(), parts: Object.fromEntries(names.map(n => [n, expand(n)])) };
+}
+
 async function why(browser, url, selector, property, args) {
   const { page } = await open(browser, url, args);
   const found = await page.eval(s => [...document.querySelectorAll(s)].map(el => {
@@ -124,15 +136,19 @@ async function why(browser, url, selector, property, args) {
   const { root } = await page.cdp('DOM.getDocument');
   const { nodeIds } = await page.cdp('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
   const nodeId = nodeIds[index];
-  const { computedStyle } = await page.cdp('CSS.getComputedStyleForNode', { nodeId });
-  const value = computedStyle.find(p => p.name === property)?.value;
-  if (value === undefined && !property.startsWith('--')) throw new Fail(`"${property}" is not a CSS property.`, 2);
-  console.log(`${property}: ${value ?? '(not set)'}\n`);
-
   const styles = await page.cdp('CSS.getMatchedStylesForNode', { nodeId });
-  const covers = p => p.name === property || property.startsWith(`${p.name}-`) || (p.longhandProperties ?? []).some(l => l.name === property);
+  const rules = [...(styles.matchedCSSRules ?? []).map(m => m.rule.style), styles.inlineStyle];
+  const names = new Set([property, ...rules.flatMap(style => (style?.cssProperties ?? []).map(p => p.name))]);
+  const { value, parts } = await page.eval(longhands, selector, index, property, [...names]);
+  const wanted = parts[property];
+  if (!wanted.length) throw new Fail(`"${property}" is not a CSS property.`, 2);
+  console.log(`${property}: ${value || '(not set)'}\n`);
+
   const claims = [];
-  const claim = (style, where, order) => { for (const p of style?.cssProperties ?? []) if (covers(p) && p.range && !p.disabled && p.parsedOk !== false) claims.push({ text: `${p.name}: ${p.value}`.replace(/\s*!important/, ''), important: Boolean(p.important), where, order }); };
+  const claim = (style, where, order) => (style?.cssProperties ?? []).forEach((p, i) => {
+    const sets = p.name === 'all' && !property.startsWith('--') ? wanted : (parts[p.name] ?? []).filter(l => wanted.includes(l));
+    if (sets.length && p.range && !p.disabled && p.parsedOk !== false) claims.push({ text: `${p.name}: ${p.value}`.replace(/\s*!important/, ''), important: Boolean(p.important), where, order: order + i / 1e4, sets });
+  });
   const place = rule => {
     const sheet = sheets.get(rule.styleSheetId), line = rule.style.range ? rule.style.range.startLine + 1 : '?';
     const file = !sheet?.sourceURL ? 'a <style> tag' : sheet.isInline ? 'a <style> tag' : new URL(sheet.sourceURL).pathname.slice(-70);
@@ -144,7 +160,10 @@ async function why(browser, url, selector, property, args) {
   const running = await page.eval((s, i, p) => document.querySelectorAll(s)[i].getAnimations().some(a => a.effect.getKeyframes().some(k => p.replace(/-(\w)/g, (_, c) => c.toUpperCase()) in k)), selector, index, property);
   if (running) console.log('wins    a running animation or transition, over everything below');
   claims.sort((a, b) => b.important - a.important || b.order - a.order);
-  claims.slice(0, 8).forEach((c, i) => console.log(`${i || running ? 'loses  ' : 'wins   '} ${c.text}${c.important ? ' !important' : ''}\n          ${c.where}`));
+  // A shorthand such as padding can have a different winner on each side, so every side is settled on its own.
+  const taken = new Set();
+  for (const c of claims) { c.won = c.sets.filter(l => !taken.has(l)); c.won.forEach(l => taken.add(l)); }
+  for (const c of claims.slice(0, 8)) console.log(`${c.won.length && !running ? 'wins   ' : 'loses  '} ${c.text}${c.important ? ' !important' : ''}${c.won.length && c.won.length < wanted.length && !running ? `   (only ${c.won.slice(0, 4).join(', ')}${c.won.length > 4 ? '...' : ''})` : ''}\n          ${c.where}`);
   if (!claims.length && !running) console.log('No rule sets it on this element: the value is inherited, default, or decided by layout around it.');
   if (/^(width|height|min-|max-|top|left|right|bottom|margin)/.test(property)) {
     const chain = await page.eval((s, i) => { const out = []; for (let e = document.querySelectorAll(s)[i].parentElement; e && out.length < 4; e = e.parentElement) { const c = getComputedStyle(e), r = e.getBoundingClientRect(); out.push(`${e.localName}${e.id ? `#${e.id}` : ''}${e.classList[0] ? `.${e.classList[0]}` : ''}  ${Math.round(r.width)}x${Math.round(r.height)} display:${c.display} overflow:${c.overflow} padding:${c.padding}`); } return out; }, selector, index);

@@ -74,8 +74,11 @@ async function open(browser, url, o, watch) {
 
 async function counters(page) {
   const { metrics } = await page.cdp('Performance.getMetrics'), m = Object.fromEntries(metrics.map(x => [x.name, x.value]));
-  return { work: m.TaskDuration * 1000, script: m.ScriptDuration * 1000, style: m.RecalcStyleDuration * 1000, layout: m.LayoutDuration * 1000, layouts: m.LayoutCount, elements: m.Nodes };
+  return { work: m.TaskDuration * 1000, script: m.ScriptDuration * 1000, style: m.RecalcStyleDuration * 1000, layout: m.LayoutDuration * 1000, layouts: m.LayoutCount };
 }
+
+/** Elements in the page. The browser's own count also holds text and removed nodes not yet thrown away, so equal pages can differ. */
+const tally = page => page.eval(() => document.querySelectorAll('*').length);
 
 /** Main-thread time that is not script, style, or layout: painting, compositing, observers, input, and collecting garbage. */
 const rest = r => Math.max(0, r.work - r.script - r.style - r.layout);
@@ -115,9 +118,9 @@ async function interact(page, o) {
   await prepare(page, o);
   const start = await page.eval(() => performance.now()), from = await counters(page);
   await play(page, o);
-  const to = await counters(page), seen = await page.eval(() => window.__bench);
+  const to = await counters(page), seen = await page.eval(() => window.__bench), elements = await tally(page);
   const spent = Object.fromEntries(Object.keys(from).map(k => [k, to[k] - from[k]]));
-  return { ...spent, elements: to.elements, block: seen.long.filter(l => l.at >= start - 50).reduce((s, l) => s + Math.max(0, l.ms - 50), 0),
+  return { ...spent, elements, block: seen.long.filter(l => l.at >= start - 50).reduce((s, l) => s + Math.max(0, l.ms - 50), 0),
     response: Math.max(0, ...seen.events.filter(e => e.at >= start - 50).map(e => e.ms)) };
 }
 
@@ -149,7 +152,7 @@ async function sample(browser, url, o) {
   if (o.actions.length) result = await interact(page, o);
   else {
     const seen = await page.eval(() => window.__bench);
-    result = { ...await counters(page), lcp: seen.lcp, cls: seen.cls, block: seen.long.reduce((s, l) => s + Math.max(0, l.ms - 50), 0) };
+    result = { ...await counters(page), elements: await tally(page), lcp: seen.lcp, cls: seen.cls, block: seen.long.reduce((s, l) => s + Math.max(0, l.ms - 50), 0) };
   }
   await page.finish();
   return result;

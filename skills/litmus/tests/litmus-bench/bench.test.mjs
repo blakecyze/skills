@@ -132,6 +132,7 @@ test('page --do: the tool adds no work of its own', { skip: !chrome && 'no Chrom
   // Nothing happens on this page. With a frame loop running, watching it for 2 s cost well over 100 ms.
   const work = Math.min(...runs.map(r => r.work));
   assert.ok(work < 60, `main thread ${work} ms`);
+  assert.ok(runs.every(r => r.elements === 3006), `counts elements, not text: ${runs.map(r => r.elements)}`);
   assert.ok(frames.length === 3 && frames.every(f => f.frames > 0), 'late frames are still counted');
 });
 
