@@ -32,7 +32,7 @@ Reproduce it with the user's steps and measure the thing they named: a screensho
 
 State a cause that accounts for the original bug **and** for why the last fix changed nothing. Test it with the cheapest observation that could prove it wrong. If it worked before, `git log -p -- <file>` or `git bisect` beats theory.
 
-Undo the failed fix unless it was right on its own, so attempts do not pile up. Then make one change at the cause.
+Undo the failed fix unless it was right on its own, so attempts do not pile up. Then make one change at the cause, no wider than the cause: take out the one declaration or condition that wins, since the rule around it does other work.
 
 After two failed explanations, stop refining. List what you have actually observed, question the assumption all of them share, and look one layer up: parent, caller, framework, data.
 
