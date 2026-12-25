@@ -88,13 +88,14 @@ Sometimes. Each case hands a fresh agent a project with planted faults and one o
 |---|---|---|---|---|
 | Record a demo video | 0.56 | **0.89** | 1.00 | 1.00, at half the cost |
 | Find every animation glitch | 0.80 | **0.90** | 1.00 | 1.00, but four times slower |
+| Judge five "faster" functions | 1.00 | 1.00, in half the time | 1.00 | 1.00, seven times sooner |
 | Tidy a stale AGENTS.md | 0.75 | **0.83** | 0.92 | 0.92 |
 | "Still broken, looks the same" | 0.80 | 0.80 | 1.00 | 1.00 |
 | Make a shader cheaper, same look | | | 0.80 | 0.80 |
 | Fix a page that looks off | | | 1.00 | 1.00 |
 | Strengthen weak tests | | | 1.00 | 1.00 |
 
-A strong model already finds most faults that show in the code, and there a skill mostly adds evidence you can check. Smaller models gain more, and so does anything the code cannot show, such as whether a video stutters. With this few runs, treat small gaps as noise.
+A strong model already finds most faults that show in the code, and there a skill mostly adds evidence you can check. Smaller models gain more, and so does anything the code cannot show, such as whether a video stutters. With this few runs, treat small gaps as noise. The laptop was busy throughout, so times are rough.
 
 Asked in plain words, Sonnet picked the right skill, or rightly picked none, for 31 of 34 requests. The [cases, graders and every run](evals) are in the repo.
 
