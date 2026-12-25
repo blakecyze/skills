@@ -7,6 +7,8 @@
   unasked.py cut 2 3                 reverse those items in the working tree, saving an undo patch
   unasked.py undo                    put back the last cut
 
+Cut refuses if a file it touches was edited since collect, and undo if it was edited since the cut.
+
 Files live in the repo's git directory, or a temp folder if that is protected, so nothing here appears in a diff. Python 3.9+ and git only.
 """
 
@@ -116,6 +118,26 @@ def parse_sections(text):
     return sections
 
 
+def real_path(path):
+    """Git wraps awkward names in quotes and escapes them. Undo that to reach the file."""
+    if not path.startswith('"'):
+        return path
+    raw = path[1:-1].encode("utf-8", "surrogateescape").decode("unicode_escape").encode("latin-1")
+    return re.sub(r"^[ab]/", "", raw.decode("utf-8", "surrogateescape"))
+
+
+def fingerprint(path):
+    """What the file holds now. git apply slides a patch to the nearest match, so in repeated code a moved file means a wrong cut."""
+    target = ROOT / real_path(path)
+    if target.is_symlink():
+        data = os.fsencode(os.readlink(target))
+    elif target.is_file():
+        data = target.read_bytes()
+    else:
+        return None
+    return hashlib.sha1(data).hexdigest()
+
+
 def numbered(hunk):
     """Yield (new-file line number or None, line)."""
     new = hunk["new"]
@@ -141,7 +163,7 @@ def cmd_collect(args):
             added = sum(l.startswith("+") for l in part["lines"]) if part else 0
             removed = sum(l.startswith("-") for l in part["lines"]) if part else 0
             hunks.append({"id": f"h{count}", "section": index, "path": section["path"], "added": added, "removed": removed, "old": part["old"] if part else 0, "new": part["new"] if part else 0, "lines": part["lines"] if part else [], "whole_file": part is None, "noise": bool(LOCKFILE.search(section["path"])), "mode_change": bool(part) and any(h.startswith("new mode") for h in section["header"])})
-    state = {"base": base, "base_label": label, "branch": run("git", "branch", "--show-current").strip() or "(detached)", "sections": [{"path": s["path"], "header": s["header"], "raw": s["raw"], "new_file": s["new_file"]} for s in sections], "hunks": hunks}
+    state = {"id": os.urandom(8).hex(), "files": {s["path"]: fingerprint(s["path"]) for s in sections}, "base": base, "base_label": label, "branch": run("git", "branch", "--show-current").strip() or "(detached)", "sections": [{"path": s["path"], "header": s["header"], "raw": s["raw"], "new_file": s["new_file"]} for s in sections], "hunks": hunks}
     (STORE / "hunks.json").write_text(json.dumps(state, ensure_ascii=True), encoding="utf-8")
     # Item numbers point at hunk ids, which have just changed.
     (STORE / "items.json").unlink(missing_ok=True)
@@ -366,8 +388,21 @@ def cmd_render(args):
         webbrowser.open(out.as_uri())
 
 
-def patch_for(state, refs):
-    """Build a patch of the selected hunks. Unselected additions become context, unselected removals vanish."""
+def live_cuts(state):
+    """Records of the cuts made since this collect and not undone, oldest first."""
+    records = [patch_record(path) for path in undo_patches()]
+    return [record for record in records if record and record["id"] == state.get("id")]
+
+
+def net(hunk, positions):
+    """How many lines the file loses when these are cut."""
+    return sum({"+": 1, "-": -1}.get(hunk["lines"][i][0], 0) for i in positions)
+
+
+def patch_for(state, refs, gone):
+    """Build a patch of the selected hunks, and say which lines it takes. Unselected additions become context, unselected removals vanish.
+
+    `gone` holds the lines earlier cuts took. Line numbers have to be exact, or git apply would settle on the nearest lookalike."""
     by_id = {h["id"]: h for h in state["hunks"]}
     errors = []
     selected = {}
@@ -377,6 +412,9 @@ def patch_for(state, refs):
             selected.setdefault(hunk["id"], set()).update(chosen)
     if errors:
         sys.exit("\n".join(errors))
+    for hunk_id, chosen in selected.items():
+        if chosen & changed_positions(by_id[hunk_id]) & gone.get(hunk_id, set()):
+            sys.exit(f"{hunk_id} was already cut, at least in part. Nothing more was cut.")
     out = []
     for index, section in enumerate(state["sections"]):
         hunks = [h for h in state["hunks"] if h["section"] == index and h["id"] in selected]
@@ -389,12 +427,18 @@ def patch_for(state, refs):
             out.append(section["raw"])
             continue
         header = [line for line in section["header"] if not line.startswith(("old mode", "new mode"))]
-        if section["new_file"]:
+        if section["new_file"] and not selected[hunks[0]["id"]] | gone.get(hunks[0]["id"], set()) >= changed_positions(hunks[0]):
             # Only part of a new file is going, so the file itself stays: patch it as a modification.
             path = section["path"]
             header = [header[0], f"--- a/{path}", f"+++ b/{path}"]
         out.append("\n".join(header) + "\n")
-        for hunk in hunks:
+        earlier = taken = 0
+        for hunk in (h for h in state["hunks"] if h["section"] == index):
+            before = gone.get(hunk["id"], set())
+            start = hunk["new"] - earlier
+            earlier += net(hunk, before)
+            if hunk["id"] not in selected:
+                continue
             chosen = selected[hunk["id"]]
             if not chosen >= changed_positions(hunk) and any(line.startswith("\\") for line in hunk["lines"]):
                 sys.exit(f"{hunk['id']} changes a missing final newline, so it can only be cut whole. Change it by hand; nothing was cut.")
@@ -403,6 +447,10 @@ def patch_for(state, refs):
                 if line.startswith("\\"):
                     if previous_kept:
                         body.append(line)
+                elif i in before:
+                    previous_kept = line.startswith("-")
+                    if previous_kept:
+                        body.append(" " + line[1:])
                 elif line.startswith("+") and i not in chosen:
                     body.append(" " + line[1:])
                     previous_kept = True
@@ -413,8 +461,22 @@ def patch_for(state, refs):
                     previous_kept = True
             old = sum(not l.startswith(("+", "\\")) for l in body)
             new = sum(not l.startswith(("-", "\\")) for l in body)
-            out.append(f"@@ -{hunk['old'] if not section['new_file'] else hunk['new']},{old} +{hunk['new']},{new} @@\n" + "\n".join(body) + "\n")
-    return "".join(out)
+            # An empty side sits at line 0, and the other side then starts at line 1.
+            old_start = (start - taken or 1) if old else 0
+            out.append(f"@@ -{old_start},{old} +{start if new else 0},{new} @@\n" + "\n".join(body) + "\n")
+            taken += net(hunk, chosen)
+    return "".join(out), {h: sorted(chosen & changed_positions(by_id[h])) for h, chosen in selected.items()}
+
+
+def undo_patches():
+    return sorted((STORE / "undo").glob("*.patch"), key=lambda p: p.stat().st_mtime_ns)
+
+
+def patch_record(patch_path):
+    """The first line of an undo patch, which git apply skips: what was cut, and what each file held afterwards."""
+    with patch_path.open(encoding="utf-8", errors="surrogateescape") as lines:
+        first = lines.readline()
+    return json.loads(first) if first.startswith("{") else None
 
 
 def apply_patch(patch_path, reverse):
@@ -439,7 +501,18 @@ def cmd_cut(args):
         if not items[number]["cuttable"]:
             sys.exit(f"item {number} is a decision inside requested work. Change it by hand; nothing was cut.")
         refs += items[number]["hunks"]
-    patch = patch_for(state, refs)
+    cuts = live_cuts(state)
+    gone, expected = {}, dict(state.get("files", {}))
+    for record in cuts:
+        expected.update(record["after"])
+        for hunk_id, positions in record["cut"].items():
+            gone.setdefault(hunk_id, set()).update(positions)
+    patch, taken = patch_for(state, refs, gone)
+    paths = sorted({h["path"] for h in state["hunks"] if h["id"] in taken})
+    before = {path: fingerprint(path) for path in paths}
+    moved = [real_path(path) for path in paths if path not in expected or before[path] != expected[path]]
+    if moved:
+        sys.exit(f"Nothing was cut: {', '.join(moved)} changed since collect, so a cut could land on the wrong lines. Collect and classify again.")
     undo_dir = STORE / "undo"
     undo_dir.mkdir(exist_ok=True)
     undo = undo_dir / f"{time.strftime('%Y%m%d-%H%M%S')}-{'-'.join(args.items)}.patch"
@@ -448,15 +521,27 @@ def cmd_cut(args):
     if failure:
         undo.unlink()
         sys.exit(f"Nothing was cut: those lines no longer match, so collect and classify again.\n{failure}")
+    record = {"id": state["id"], "cut": taken, "after": {path: fingerprint(path) for path in paths}}
+    undo.write_text(json.dumps(record, ensure_ascii=True) + "\n" + patch, errors="surrogateescape", encoding="utf-8")
     print(f"cut {', '.join(args.items)}. Uncommitted in the working tree; history untouched.")
     print(f"undo patch: {undo}")
+    names = ("git", "-c", "core.fsmonitor=false", "diff", "--name-only", "-z")
+    staged, unstaged = (set(run(*names, *extra).split("\0")) for extra in (("--cached",), ()))
+    behind = sorted({real_path(path) for path in paths} & staged & unstaged)
+    if behind:
+        print(f"Staged versions were left alone, so a plain commit may still include what was cut: {', '.join(behind)}. Run git add on them before committing.")
 
 
 def cmd_undo(args):
-    undo_dir = STORE / "undo"
-    patches = sorted(undo_dir.glob("*.patch"), key=lambda p: p.stat().st_mtime) if undo_dir.exists() else []
+    patches = undo_patches()
     if not patches:
         sys.exit("Nothing to undo.")
+    record = patch_record(patches[-1])
+    if not record:
+        sys.exit(f"Could not undo: {patches[-1]} has no record of the files it came from, so it could land on the wrong lines. Read it and put the lines back by hand.")
+    moved = [real_path(path) for path, was in record["after"].items() if fingerprint(path) != was]
+    if moved:
+        sys.exit(f"Could not undo: {', '.join(moved)} changed since the cut, so it could land on the wrong lines. Put them back by hand from {patches[-1]}")
     failure = apply_patch(patches[-1], reverse=False)
     if failure:
         sys.exit(f"Could not undo, because those lines have changed since. Patch kept at {patches[-1]}.\n{failure}")

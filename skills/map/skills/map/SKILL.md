@@ -14,7 +14,7 @@ Record only what search cannot answer: which of several copies is canonical, wha
 |---|---|
 | `init` | Creates `map/` and ignores it. If it refuses a folder it did not make, ask |
 | `scan` · `symbols [glob]` | Code by area · exports ranked by how many files mention them |
-| `dupes --write` · `images --write` | Rebuilds a register and keeps the column you filled in |
+| `dupes --write` · `images --write` | Rebuilds a register and keeps the column you filled in, even for rows this branch lacks |
 | `stamp [pages]` | Marks a page as true of the code today |
 | `check` | Broken and stale pages, naming what changed. Exit 0 is clean |
 
@@ -34,6 +34,6 @@ The usual reason to be here. `init` if needed, `dupes --write`, then open every 
 
 To refresh, run `check`, reread only what it names, correct those pages, stamp those pages. For research that should outlast the session, follow [research.md](references/research.md).
 
-Search it by path, `rg term map/`, because search tools skip ignored folders. In a worktree the map is in the main checkout, and the script finds it.
+Search it by path, `rg term map/`, because search tools skip ignored folders. In a worktree the map is in the main checkout, and the script finds it. Submodules and worktrees of a bare clone each keep their own.
 
 Report the largest duplicates, the decisions, the `check` result, and any tracked file you touched.

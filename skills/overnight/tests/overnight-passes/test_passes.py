@@ -4,6 +4,7 @@ import hashlib
 import os
 import re
 import shutil
+import signal
 import stat
 import struct
 import subprocess
@@ -383,11 +384,91 @@ class Ratchet(Case):
         (self.repo / "fixed").unlink()
         self.run_passes("keep", "x", code=4)
 
-    def test_check_that_writes_files_leaves_start_untouched(self):
+    def test_files_the_first_check_wrote_go_back_with_drop(self):
         before = self.files()
         out = self.run_passes("start", "--goal", "g", "--passes", 5, "--check", "mkdir -p cov && echo 1 > cov/r && echo x >> app.txt")
-        self.assertIn("the check itself writes files", out)
+        self.assertIn("UNDECIDED: 2 files changed while the check ran (app.txt, cov/r)", out)
+        self.run_passes("drop", "files the check wrote")
         self.assertEqual(self.files(), before)
+
+    def begin(self, check):
+        """Starts a run in the background and waits until its check has made the file `going` outside the repository."""
+        job = subprocess.Popen([sys.executable, str(SCRIPT), "start", "--goal", "g", "--passes", "3", "--check", check], cwd=self.repo,
+                               env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.addCleanup(job.stdout.close)
+        self.addCleanup(lambda: job.poll() is None and job.kill())
+        for _ in range(200):
+            if (self.temp / "going").exists() and (self.temp / "going").read_text().strip():
+                return job
+            time.sleep(0.05)
+        self.fail("the check never began")
+
+    def test_owner_edits_during_the_first_check_stay(self):
+        job = self.begin("echo 1 > ../going; while [ ! -f ../go ]; do sleep 0.1; done")
+        self.put("app.txt", "good\nowner\n")
+        self.put("new.txt", "owner")
+        (self.temp / "go").touch()
+        out = job.communicate(timeout=30)[0]
+        self.assertEqual(job.returncode, 0, out)
+        self.assertEqual((self.repo / "app.txt").read_text(), "good\nowner\n")
+        self.assertEqual((self.repo / "new.txt").read_text(), "owner")
+        self.assertIn("UNDECIDED: 2 files changed while the check ran (app.txt, new.txt)", out)
+        self.assertIn("Kept pass 1", self.run_passes("keep", "owner: edits"))
+
+    def test_signals_stop_the_check_and_say_what_is_left(self):
+        for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+            with self.subTest(name):
+                self.put("app.txt", "uncommitted\n")
+                (self.temp / "going").unlink(missing_ok=True)
+                job = self.begin("echo GENERATED > app.txt; echo $$ > ../going; exec sleep 47")
+                check = int((self.temp / "going").read_text())
+                job.send_signal(getattr(signal, name))
+                out = job.communicate(timeout=30)[0]
+                try:
+                    os.kill(check, signal.SIGKILL)
+                    self.fail("the check was still running")
+                except ProcessLookupError:
+                    pass
+                self.assertEqual(job.returncode, 1, out)
+                self.assertIn("files it changed are still changed", out)
+                self.assertNotIn("Nothing half-done", out)
+                self.assertIn("(not run on these files)", self.run_passes("status"))
+                self.run_passes("drop", "cut short")
+                self.assertEqual((self.repo / "app.txt").read_text(), "uncommitted\n")
+                self.assertIn("Check not run on these files", self.run_passes("finish"))
+
+    def test_hangup_stays_ignored_under_nohup(self):
+        old = signal.signal(signal.SIGHUP, signal.SIG_IGN)
+        try:
+            job = self.begin("echo 1 > ../going; while [ ! -f ../go ]; do sleep 0.1; done")
+        finally:
+            signal.signal(signal.SIGHUP, old)
+        job.send_signal(signal.SIGHUP)
+        time.sleep(0.3)
+        (self.temp / "go").touch()
+        self.assertIn("Check passes", job.communicate(timeout=30)[0])
+
+    def test_check_result_follows_the_files(self):
+        self.run_passes("start", "--goal", "g", "--passes", 5, "--check", "grep -q good app.txt")
+        self.put("app.txt", "bad\n")
+        self.run_passes("keep", "x", code=4)
+        self.assertIn("(FAILS as of the last run)", self.run_passes("status"))
+        self.run_passes("drop", "bad")
+        self.assertIn("(passes as of pass 0)", self.run_passes("status"))
+        self.run_passes("back", "aside-1")
+        self.assertIn("(not run on these files)", self.run_passes("status"))
+        self.run_passes("keep", "x", code=4)
+        self.run_passes("back", 0)
+        out = self.run_passes("finish")
+        self.assertIn("Check passes as of pass 0", out)
+        self.assertNotIn("FAILS", out)
+
+    def test_a_failing_check_is_still_reported_after_drop(self):
+        self.run_passes("start", "--goal", "g", "--passes", 5, "--check", "test -f fixed")
+        self.put("fixed")
+        self.run_passes("keep", "fix")
+        self.run_passes("back", 0)
+        self.assertIn("Check FAILS as of pass 0", self.run_passes("finish"))
 
     def test_check_timeout_and_folder(self):
         self.put("web/here", "")

@@ -86,7 +86,7 @@ RESULTS
 
 - One script, one job. It measures, and the agent judges.
 - Instructions stay under 75 lines. Detail loads only when a task needs it.
-- Nothing to install. Browser tools use Node and the Chromium you already have, the rest is standard Python, and a few features use ffmpeg.
+- Nothing to install. Browser tools use Node and the Chromium you already have, and the rest is standard Python. The exceptions: video and GIFs need ffmpeg, Vitrine and Wipe clips need Pillow, and Wipe's full-page capture needs Playwright.
 - Findings name a cause and a place. When a tool finds nothing, it says what it did not check.
 - Each skill folder works alone in Claude Code, Codex, Cursor, and anything else that reads the [Agent Skills](https://agentskills.io) format.
 

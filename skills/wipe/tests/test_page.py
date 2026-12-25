@@ -118,6 +118,23 @@ class PageTests(support.TempProject):
         self.assertTrue(snippet.is_file())
         self.assertIn(str(snippet), out)
 
+    def test_embed_out_never_replaces_other_files(self):
+        self.make_run(2)
+        docs = self.root / "docs"
+        docs.mkdir()
+        for name in ("before.png", "after.png", "before-after.js", "snippet.html"):
+            mine = docs / name
+            mine.write_text("mine")
+            code, _, err = self.run_main("embed", "0", "1", "--run", "x", "--out", str(docs))
+            self.assertEqual(code, 2, name)
+            self.assertIn(name, err)
+            self.assertEqual({p.name: p.read_text() for p in docs.iterdir()}, {name: "mine"})
+            mine.unlink()
+        (docs / "guide.md").write_text("mine")
+        for _ in range(2):  # the second run replaces only what the first wrote
+            self.assertEqual(self.run_main("embed", "0", "1", "--run", "x", "--out", str(docs))[0], 0)
+        self.assertEqual((docs / "guide.md").read_text(), "mine")
+
 
 if __name__ == "__main__":
     unittest.main()

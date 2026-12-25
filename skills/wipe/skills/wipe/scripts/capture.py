@@ -23,6 +23,8 @@ MAC_APPS = (
 DARK_FLAG = "--blink-settings=preferredColorScheme=0"
 LIGHT_FLAG = "--blink-settings=preferredColorScheme=1"
 CHROME_TIMEOUT = 60
+PNG_START = b"\x89PNG\r\n\x1a\n"
+PNG_END = b"\x00\x00\x00\x00IEND\xaeB`\x82"
 
 
 class CaptureError(Exception):
@@ -67,16 +69,32 @@ def _run_chrome(cmd: list) -> None:
         raise CaptureError(f"Chrome exited {done.returncode}: {done.stderr.strip()[-300:]}")
 
 
+def _is_whole_png(path: Path) -> bool:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False
+    return data.startswith(PNG_START) and data.endswith(PNG_END)
+
+
 def _chrome_capture(url, out, viewport, theme, scale):
     chrome = find_chrome(os.environ, sys.platform)
     if not chrome:
         raise CaptureError("No Chrome, Chromium, Edge or Brave found. Install one, or use --image.")
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="wipe-chrome-") as profile:
-        _run_chrome(chrome_command(chrome, url, out, viewport, scale, theme, Path(profile)))
-    if not out.is_file():
-        raise CaptureError(f"Chrome produced no screenshot for {url}.")
+    # Chrome can fail while shutting down, after saving a good screenshot, so the file decides.
+    for _ in range(2):
+        out.unlink(missing_ok=True)
+        problem = None
+        with tempfile.TemporaryDirectory(prefix="wipe-chrome-") as profile:
+            try:
+                _run_chrome(chrome_command(chrome, url, out, viewport, scale, theme, Path(profile)))
+            except CaptureError as e:
+                problem = e
+        if _is_whole_png(out):
+            return
+    raise problem or CaptureError(f"Chrome produced no complete screenshot for {url}.")
 
 
 def _playwright_failed(url, error) -> CaptureError:

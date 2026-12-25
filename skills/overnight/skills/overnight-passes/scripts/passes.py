@@ -45,6 +45,7 @@ Options
 
 Exit 0 done, 1 failed to run, 2 bad command, 3 missing dependency, 4 refused: read why."""
 
+STOPS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 AWAKE_CAP = 12 * 3600
 IMAGE = {b"\x89PNG": ".png", b"\xff\xd8\xff": ".jpg", b"GIF8": ".gif", b"RIFF": ".webp"}
 
@@ -308,6 +309,16 @@ class Run:
         self.data["last_check"] = {"ok": code == 0, "code": code, "seconds": time.time() - began}
         return code == 0, time.time() - began, "\n".join("  " + line[:200] for line in tail)
 
+    def check_from(self, n):
+        """After a restore the last result is about files that are gone, so take the one recorded with the pass, if any."""
+        self.data["last_check"] = None if n is None else self.one(n).get("check")
+
+    def verdict(self):
+        last = self.data.get("last_check")
+        if not last:
+            return "not run on these files"
+        return ("passes" if last["ok"] else "FAILS") + (f" as of pass {last['pass']}" if "pass" in last else " as of the last run")
+
 
 def read_shot(file):
     try:
@@ -417,18 +428,19 @@ def start(repo, args):
     if args.check:
         ok, seconds, tail = run.check()
         run.data["green"] = ok
+        run.one(0)["check"] = run.data["last_check"] = {**run.data["last_check"], "pass": 0}
         run.save()
         if ok:
             print(f"Check passes in {length(seconds)}. From now on a pass that fails it is not kept.")
         else:
             print(f"CHECK ALREADY FAILS before any change ({run.data['last_check']['code']}):\n{tail}\n"
                   "Passes will be kept without it until one makes it pass, and then it must hold. Fixing it is a good first pass.")
-        after = run.capture(state.files)
-        touched = differences(state, after)
+        touched = run.loose(state, run.capture(state.files))
         if touched:
-            run.set_aside(after, "files the check wrote")
-            repo.restore(state, after, run.data["yours"])
-            print(f"note: the check itself writes files ({some(touched)}). They were put back; ignoring them would keep passes clean.")
+            print(f"UNDECIDED: {plural(len(touched), 'file')} changed while the check ran ({some(touched)}). Nothing was put back, because the owner "
+                  "may have made these edits. Look at them before pass 1:\n"
+                  "  the owner's, or you cannot tell   keep \"owner: edits made during the first check\"\n"
+                  "  written by the check              drop \"files the check wrote\", then have git ignore them if they are only output")
     else:
         print("No --check, so nothing but your own judgement stops a bad pass.")
     if args.awake:
@@ -499,10 +511,13 @@ def keep(repo, args):
         state = after
 
     n = len(data["passes"])
+    if data["check"]:
+        data["last_check"]["pass"] = n
     commit = run.record(state, str(n), base["commit"], f"pass {n}: {note}")
     paths, size = run.changed(base["commit"], commit)
     shots = run.add_shots(args.shot, n)
-    entry = {"n": n, "parent": base["n"], "note": note, "at": time.time(), "commit": commit, "scores": scores, "shots": shots, "size": size}
+    entry = {"n": n, "parent": base["n"], "note": note, "at": time.time(), "commit": commit, "scores": scores, "shots": shots, "size": size,
+             "check": data["last_check"] if data["check"] else None}
     blind = data["blind"]
     if blind and blind.get("verdict") and shots and shots[0]["sha"] == blind["new"]:
         entry["judge"] = blind["verdict"]
@@ -513,7 +528,8 @@ def keep(repo, args):
 
     print(f"Kept pass {n}: {note}")
     print(f"  {size or 'permissions or empty folders only'}: {some(paths)}" + ("" if not data["check"] else
-          " · check passes" if data["last_check"]["ok"] else " · CHECK STILL FAILS, as it did at the start"))
+          " · check passes" if data["last_check"]["ok"] else " · CHECK STILL FAILS, as it did at the start" if data["green"] is False else
+          " · CHECK FAILS, and nobody knows if it passed at the start: that run was cut short"))
     if scores:
         print(f"  {score_text(scores, base['scores'])}")
     for line in echoes + shot_notes(run, args.shot, shots, base["shots"]):
@@ -568,6 +584,7 @@ def drop(repo, args):
         print(f"The tree already matched pass {base['n']}, so only the dead end was recorded.")
     data["drops"].append(entry)
     data["blind"] = None
+    run.check_from(None if wrong else base["n"])
     run.save()
     print(f"Dropped: {why}")
     print(next_line(run))
@@ -595,6 +612,8 @@ def back(repo, args):
     else:
         saved = run.set_aside(now, f"before going back to {label}")
         print(f"Back to pass {label}" + (f" for {some(args.paths)}" if only else "") + f". What was there is saved as {saved}.")
+        run.check_from(None)
+        run.save()
         if put_back(run, label, now, only):
             return 1
         print(f"Undo this with: back {saved}")
@@ -602,6 +621,7 @@ def back(repo, args):
         print("The rest is as it was." + ("" if data["finished"] else " Keep this as a pass of its own."))
     elif label.isdigit():
         data["base"] = int(label)
+        run.check_from(int(label))
         run.save()
     return 0
 
@@ -697,8 +717,7 @@ def status(repo, args):
     data = run.need()
     print(f"Run {run.name}" + (" (finished)" if data["finished"] else "") + f": {one_line(data['goal'], 400)}")
     if data["check"]:
-        last = data.get("last_check") or {}
-        print(f"Check: {one_line(data['check'])} ({'passes' if last.get('ok') else 'FAILS'} as of the last run)")
+        print(f"Check: {one_line(data['check'])} ({run.verdict()})")
     if data["awake"] and not data["finished"]:
         print(f"Awake: held until {clock(data['awake']['until'])}" if run.awake() else "Awake: THE HOLD IS GONE, the machine may sleep")
     print("Kept")
@@ -754,7 +773,7 @@ def finish(repo, args):
     print(f"# {one_line(data['goal'], 400)}")
     print(f"{clock(data['started'])} to {clock(data['finished'])} ({length(data['finished'] - data['started'])}): "
           f"{len(line) - 1} kept, {len(data['drops'])} dropped."
-          + (f" Check {'passes' if data['last_check']['ok'] else 'FAILS'}: {one_line(data['check'], 80)}" if data["check"] else " No check was set."))
+          + (f" Check {run.verdict()}: {one_line(data['check'], 80)}" if data["check"] else " No check was set."))
     print("\nWhat changed, in order")
     print("\n".join(history(run, 20)[1:]) or "  Nothing beat the starting point.")
     print("\nEvidence")
@@ -813,6 +832,13 @@ class Parser(argparse.ArgumentParser):
         raise Fail(f"{message}. See --help.", 2)
 
 
+def stop(number, frame):
+    """A tool timeout sends SIGTERM and a closed terminal SIGHUP: clean up as for Ctrl-C, and only once."""
+    for s in STOPS:
+        signal.signal(s, signal.SIG_IGN)
+    raise KeyboardInterrupt
+
+
 def main(argv):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -866,6 +892,9 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    for each in STOPS:
+        if signal.getsignal(each) != signal.SIG_IGN:  # Under nohup a hangup must stay ignored.
+            signal.signal(each, stop)
     try:
         sys.exit(main(sys.argv[1:]))
     except Fail as problem:
@@ -875,5 +904,6 @@ if __name__ == "__main__":
         print(f"error: {problem}\nIf files were being put back, what was there before is saved: see status, then run the command again.", file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
-        print("Interrupted. Nothing half-done: saved passes are intact. Run status.", file=sys.stderr)
+        print("Interrupted. Saved passes are intact. If a check was running it was stopped, but files it changed are still changed.\n"
+              "Run status to see them. drop puts back the last kept pass, and saves what is there now first.", file=sys.stderr)
         sys.exit(1)

@@ -131,7 +131,7 @@ def targets(a, cwd):
         scope = f'lines changed since {base[:8]}'
         if not files:
             raise Fail(f'Nothing has changed since {base[:8]}. Use --base REF, --file or --all.', 2)
-    files = {f: l for f, l in files.items() if Path(f).suffix in plant.LANGS and not NOT_TARGETS.search(f) and (root / f).is_file()}
+    files = {f: l for f, l in files.items() if Path(f).suffix in plant.LANGS and not NOT_TARGETS.search(f) and (root / f).is_file() and (root / f).resolve() == root / f}  # a link leads to a file outside the copy
     return root, files, scope
 
 
@@ -234,18 +234,21 @@ class Run:
 
     def with_text(self, where, name, text):
         """Runs the tests with one file replaced, and always puts it back."""
-        path, original, planted = where / name, self.sources[name].encode(), text.encode()
+        path, original, planted, planting = where / name, self.sources[name].encode(), text.encode(), False
         try:
             if self.journal:
                 self.journal.plant(path, original, planted)
             else:
+                if where.resolve() not in path.resolve().parents:
+                    raise Fail(f'{name} is reached through a link, so planting a bug there would change your real file.')
+                planting = True
                 path.chmod(path.stat().st_mode | 0o200)
                 sandbox.write(path, planted)
             return self.test(where, self.limit)
         finally:
             if self.journal:
                 self.journal.recover()
-            else:
+            elif planting:
                 sandbox.write(path, original)
 
     def baseline(self):

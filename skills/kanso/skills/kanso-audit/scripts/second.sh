@@ -17,7 +17,7 @@ done
 
 out=$(mktemp -d) tree=$out/tree pids=
 tidy() {
-  for pid in $pids; do pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; done
+  for pid in $pids; do kill -- "-$pid" 2>/dev/null; done   # each agent leads its own process group
   git worktree remove --force "$tree" 2>/dev/null
   rm -rf "$out"
 }
@@ -26,7 +26,10 @@ trap 'exit 1' INT TERM HUP
 git worktree add -q --detach "$tree" HEAD || exit 1
 git diff --binary HEAD > "$out/patch"
 [ ! -s "$out/patch" ] || git -C "$tree" apply "$out/patch" || exit 1
-git ls-files -oz --exclude-standard > "$out/untracked"   # ignored files, such as .env, stay behind
+# Ignored files, such as .env, stay behind. So do nested repositories, which git lists as one folder, ignored files and all.
+git ls-files -oz --exclude-standard | while IFS= read -r -d '' file; do
+  case "$file" in */) echo "second: left out the nested repository $file" >&2 ;; *) printf '%s\0' "$file" ;; esac
+done > "$out/untracked"
 [ ! -s "$out/untracked" ] || tar --null -T "$out/untracked" -cf - | tar -xf - -C "$tree"
 
 cat > "$out/ask" <<ASK
@@ -35,6 +38,7 @@ Find real bugs first, then code that can be deleted. Trace empty, huge, repeated
 Do not edit anything. One line per finding, worst first: path:line, what goes wrong, and for whom.
 Say "unverified" where you did not confirm it. No findings is a fine answer.
 ASK
+set -m
 for name in $asked; do
   if [ "$name" = codex ]; then
     codex exec -s read-only --ephemeral -C "$tree" - < "$out/ask" > "$out/codex" 2> "$out/codex.log" &

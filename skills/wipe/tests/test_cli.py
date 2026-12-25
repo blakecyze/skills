@@ -42,6 +42,44 @@ class SnapTests(support.TempProject):
         self.run_main("snap", "--image", self.png("a.png"), "--note", "a", "--run", "feat/../x")
         self.assertTrue(store.run_dir(self.root, "feat-x").is_dir())
 
+    def test_refuses_symlinks_under_wipe(self):
+        png = self.png("a.png")
+        with tempfile.TemporaryDirectory() as d:
+            victim = Path(d) / "victim"
+            (victim / "main").mkdir(parents=True)
+            thesis = victim / "main" / "thesis.txt"
+            thesis.write_text("mine")
+            wipe_dir = self.root / ".wipe"
+
+            def refused():
+                for argv in (["snap", "--image", png, "--note", "x"], ["clean", "--all"]):
+                    code, _, err = self.run_main(*argv)
+                    self.assertEqual(code, 2, argv)
+                    self.assertIn("symlink", err)
+                self.assertEqual([p.name for p in victim.rglob("*")], ["main", "thesis.txt"])
+                self.assertEqual(thesis.read_text(), "mine")
+
+            wipe_dir.symlink_to(victim)
+            refused()
+            wipe_dir.unlink()
+            wipe_dir.mkdir()
+            (wipe_dir / "main").symlink_to(victim / "main")
+            refused()
+            (wipe_dir / "main").unlink()
+            (wipe_dir / "main").mkdir()
+            (wipe_dir / "main" / "v0").symlink_to(victim / "main")
+            refused()
+
+    def test_non_latin_branches_keep_separate_runs(self):
+        png = self.png("a.png")
+        subprocess.run(["git", "symbolic-ref", "HEAD", "refs/heads/修正"], cwd=self.root, check=True)
+        self.assertEqual(self.run_main("snap", "--image", png, "--note", "fix work")[0], 0)
+        subprocess.run(["git", "symbolic-ref", "HEAD", "refs/heads/追加"], cwd=self.root, check=True)
+        self.assertEqual(self.run_main("clean", "--all")[0], 0)
+        self.assertIn("fix work", self.run_main("list")[1])
+        self.assertEqual(self.run_main("snap", "--image", png, "--note", "b", "--run", "修正")[0], 0)
+        self.assertEqual(len(list((self.root / ".wipe").iterdir())), 1)
+
     def test_full_without_playwright_warns(self):
         page = self.root / "p.html"
         page.write_text("<p>hi</p>")

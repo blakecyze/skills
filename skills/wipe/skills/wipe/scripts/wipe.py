@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
@@ -89,7 +90,8 @@ def build_parser():
     s.add_argument("b", metavar="B", help="the after version")
     s.add_argument("--run", help="run name (default: current branch)")
     s.add_argument("--route", help="route to use (default: the first one)")
-    s.add_argument("--out", help="folder to write (default: .wipe/<run>/embed-vA-vB)")
+    s.add_argument("--out", help="folder to write (default: .wipe/<run>/embed-vA-vB); "
+                                  "stops if it holds files of the same names that Wipe did not write")
 
     s = sub.add_parser("clip", help="render an MP4 and GIF that wipe through the versions (needs Pillow, ffmpeg)")
     s.add_argument("--run", help="run name (default: current branch)")
@@ -221,7 +223,11 @@ def cmd_snap(args) -> int:
 def load(args):
     """Project root and the manifest of the run named by --run (default: the current branch)."""
     root = repo.find_root(Path.cwd())
-    run = store.slug(args.run) if args.run else store.default_run(root)
+    run = store.name_slug(args.run) if args.run else store.default_run(root)
+    link = store.find_link(root, run)
+    if link:
+        raise UsageError(f"{link} is a symlink, so Wipe could change files outside {store.DIR}; "
+                         "remove the link and run again")
     return root, store.load_run(root, run)
 
 
@@ -278,6 +284,11 @@ def cmd_embed(args) -> int:
         if route not in manifest["versions"][v]["images"]:
             raise UsageError(f"v{v} has no capture of {route}")
     out = Path(args.out) if args.out else store.run_dir(root, manifest["run"]) / f"embed-v{a}-v{b}"
+    if args.out and not page.is_embed(out):
+        taken = [n for n in page.EMBED_FILES if os.path.lexists(out / n)]
+        if taken:
+            raise UsageError(f"{out} already has {', '.join(taken)}, and Wipe did not write "
+                             f"{'it' if len(taken) == 1 else 'them'}; give --out a new folder")
     print(page.build_embed(root, manifest, a, b, route, out))
     return 0
 
@@ -355,7 +366,7 @@ def cmd_base(args) -> int:
         raise UsageError("base needs a git repository; run it inside the project")
     if repo._git(root, "rev-parse", "--verify", "--quiet", f"{args.ref}^{{commit}}").returncode != 0:
         raise UsageError(f"git has no commit called {args.ref!r}")
-    path = Path(tempfile.gettempdir()) / f"wipe-{manifest['run']}-{store.slug(args.ref)}-{root_hash(root)}"
+    path = Path(tempfile.gettempdir()) / f"wipe-{manifest['run']}-{store.name_slug(args.ref)}-{root_hash(root)}"
     recorded = str(path) in manifest["worktrees"]
     if path.exists():
         if not recorded:

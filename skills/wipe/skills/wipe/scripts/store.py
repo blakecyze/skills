@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import struct
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,6 +23,15 @@ def slug(text: str) -> str:
     return s or "index"
 
 
+def name_slug(name: str) -> str:
+    """Slug for a run or git ref. A short hash is appended when letters outside a-z would be
+    lost, so two such names never share a folder. Plain names keep the slug they always had."""
+    name = unicodedata.normalize("NFC", name)
+    if name.isascii() and re.search(r"[A-Za-z0-9]", name):
+        return slug(name)
+    return f"{slug(name)}-{hashlib.sha1(name.encode('utf-8', 'surrogateescape')).hexdigest()[:6]}"
+
+
 def route_slug(route: str, taken: set) -> str:
     """Slug for a route; a short hash is appended when the plain slug is taken."""
     plain = slug(route)
@@ -31,11 +42,25 @@ def route_slug(route: str, taken: set) -> str:
 
 def default_run(root: Path) -> str:
     branch = repo.current_branch(root) if repo.is_git(root) else None
-    return slug(branch) if branch else "default"
+    return name_slug(branch) if branch else "default"
 
 
 def run_dir(root: Path, run: str) -> Path:
     return Path(root) / DIR / run
+
+
+def find_link(root: Path, run: str):
+    """The first symlink at .wipe, at the run's folder or inside it, else None. Wipe makes none,
+    and a cloned repo can ship one that points its writes and deletes at someone's files."""
+    folder = run_dir(root, run)
+    for p in (folder.parent, folder):
+        if p.is_symlink():
+            return p
+    for base, dirs, files in os.walk(folder):
+        for name in dirs + files:
+            if os.path.islink(os.path.join(base, name)):
+                return Path(base) / name
+    return None
 
 
 def _empty(run):

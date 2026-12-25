@@ -12,7 +12,7 @@ Every pass must beat the last kept one, or it goes. The ledger remembers, so you
 python3 <skill>/scripts/passes.py start --goal "calmer pricing page" --until 07:00 --check "npm test" --awake --shot <temp>/0.png
 ```
 
-`<skill>` is this file's folder, and `passes` below stands for `python3 <skill>/scripts/passes.py`. Needs git and Python 3.9; the branch, staging area and stash are never touched. Give `--passes N`, `--until`, or both. `--awake` holds the machine awake until then, 12 hours at most, and `finish` releases it. Pick a `--check` that is quick, passes today, and would fail if you broke something. `passes --help` lists the rest. Put `passes status` in your task list: after any break or cleared context, run it first and carry on from what it says.
+`<skill>` is this file's folder, and `passes` below stands for `python3 <skill>/scripts/passes.py`. Needs git and Python 3.9; the branch, staging area and stash are never touched. Give `--passes N`, `--until`, or both. `--awake` holds the machine awake until then, 12 hours at most, and `finish` releases it. Pick a `--check` that is quick, passes today, and would fail if you broke something. If `start` says files changed while the check ran, settle them with `keep` or `drop` before pass 1: they may be the owner's. `passes --help` lists the rest. Put `passes status` in your task list: after any break or cleared context, run it first and carry on from what it says.
 
 ## Each pass
 

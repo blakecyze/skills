@@ -2,7 +2,11 @@
 
 ## 1.1.0
 
-- Halve the instructions. Same script.
+- Halve the instructions.
+- Refuse to run when `.wipe`, or anything in the run's folder, is a symlink. `clean --all` could delete a folder outside the project through one.
+- Give branches and runs named outside a-z their own folder. They used to share `index`. Plain names keep their folders; to reach an older run, pass its folder name to `--run`.
+- Stop `embed --out` when the folder already holds files of the same names that Wipe did not write.
+- Keep a complete screenshot when Chrome fails while shutting down, and try once more when there is none.
 
 ## 1.0.1
 

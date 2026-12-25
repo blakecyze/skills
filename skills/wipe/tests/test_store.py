@@ -58,6 +58,18 @@ class StoreTests(unittest.TestCase):
         self.init_git("feat/card-polish")
         self.assertEqual(store.default_run(self.root), "feat-card-polish")
 
+    def test_name_slug_keeps_plain_names_and_separates_others(self):
+        for name, folder in (("main", "main"), ("feat/Card_Polish", "feat-card-polish"),
+                             ("release-1.2", "release-1-2"), ("index", "index")):
+            self.assertEqual(store.name_slug(name), folder)
+        names = ["修正", "追加", "feat/修正", "feat/追加", "caf\u00e9", "caf\u00e8", "index", "feat", "caf"]
+        slugs = [store.name_slug(n) for n in names]
+        self.assertEqual(len(set(slugs)), len(names))
+        for s in slugs:
+            self.assertRegex(s, r"^[a-z0-9-]+$")
+            self.assertEqual(store.name_slug(s), s)  # the name that list prints works with --run
+        self.assertEqual(store.name_slug("cafe\u0301"), store.name_slug("caf\u00e9"))
+
     def test_no_git_repo(self):
         self.assertEqual(store.default_run(self.root), "default")
         self.assertIsNone(repo.git_info(self.root)["sha"])

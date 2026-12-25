@@ -22,7 +22,7 @@ The skill accepts optional scope, `review`, `direct`, or `apply`, and focus. A r
 
 Every shot is four decisions: angle, crop, ground, and light. Sets go flat when those stop changing, so the audit checks neighbours as well as single images. [vitrine.py](skills/vitrine/scripts/vitrine.py) measures what it can, then builds a sheet at ship size on light and dark pages. It needs Pillow; without it the audit carries on by eye and says so.
 
-Flow refines the interface around an image, and Yum finds references. Vitrine decides what the image itself should do.
+Flow refines the interface around an image. Vitrine decides what the image itself should do.
 
 ## Limits
 
