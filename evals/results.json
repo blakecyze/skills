@@ -1007,6 +1007,114 @@
    "missed": [
     "winter shadow kept"
    ]
+  },
+  {
+   "model": "sonnet",
+   "case": "bench",
+   "arm": "without",
+   "score": 0,
+   "seconds": 900,
+   "skill_used": false,
+   "timed_out": true
+  },
+  {
+   "model": "sonnet",
+   "case": "bench",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.098,
+   "seconds": 790,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "bench",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.106,
+   "seconds": 453,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "bench",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.172,
+   "seconds": 215,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "bench",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.107,
+   "seconds": 112,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "bench",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.098,
+   "seconds": 83,
+   "skill_used": true
+  },
+  {
+   "model": "haiku",
+   "case": "bench",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.006,
+   "seconds": 79,
+   "skill_used": false
+  },
+  {
+   "model": "haiku",
+   "case": "bench",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.006,
+   "seconds": 111,
+   "skill_used": false
+  },
+  {
+   "model": "haiku",
+   "case": "bench",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.006,
+   "seconds": 512,
+   "skill_used": false
+  },
+  {
+   "model": "haiku",
+   "case": "bench",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.007,
+   "seconds": 68,
+   "skill_used": true
+  },
+  {
+   "model": "haiku",
+   "case": "bench",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.006,
+   "seconds": 57,
+   "skill_used": true
+  },
+  {
+   "model": "haiku",
+   "case": "bench",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.006,
+   "seconds": 56,
+   "skill_used": true
   }
  ]
 }
