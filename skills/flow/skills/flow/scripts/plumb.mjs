@@ -316,10 +316,13 @@ function group(all) {
 }
 
 /** Runs in the page: applies one suggested fix and says how the boxes it governs are arranged before and after. */
-function applyFix({ on, prop, value }) {
-  const els = on.map(sel => document.querySelector(sel));
+function applyFix({ on, prop, value, copies }) {
+  let els = on.map(sel => document.querySelector(sel));
   if (!els.length || els.some(el => !el)) return null;
-  const arranged = () => JSON.stringify([els[0].parentElement, els[0]].map(el => ['left', 'top'].map(side => new Set([...el.children].map(c => c.getBoundingClientRect()).filter(r => r.width).map(r => Math.round(r[side] / 3))).size)));
+  // A fault that repeats is fixed once in the CSS, so change every copy.
+  const { all, signature } = window.__plumb;
+  if (copies) { const like = new Set(els.map(signature)); els = all.filter(el => like.has(signature(el))); }
+  const boxes = [els[0].parentElement, els[0]], arranged = () => JSON.stringify(boxes.map(el => ['left', 'top'].map(side => new Set([...el.children].map(c => c.getBoundingClientRect()).filter(r => r.width).map(r => Math.round(r[side] / 3))).size)));
   const before = arranged(), undo = els.map(el => {
     if (prop === 'wrap') { const box = document.createElement('div'); box.style.overflowX = 'auto'; el.replaceWith(box); box.append(el); return () => box.replaceWith(el); }
     const was = el.getAttribute('style');
@@ -359,7 +362,7 @@ async function testFixes(findings, raw, bases, options, widest) {
     let fix;
     for (const one of f.tries.slice(0, 6)) {
       const passes = async full => {
-        const before = full ? first : first.filter(b => !PASSES.includes(b.kind)), after = await measure({ ...one, seen: f.views }, full);
+        const before = full ? first : first.filter(b => !PASSES.includes(b.kind)), after = await measure({ ...one, seen: f.views, copies: one.self && f.also.size > 1 }, full);
         if (!after) return false;
         const was = ids(before), now = ids(after);
         return !now.has([...ids([f])][0]) && problems(after) < problems(before) && [...now].every(k => was.has(k));
@@ -367,7 +370,7 @@ async function testFixes(findings, raw, bases, options, widest) {
       // The quick pass measures layout alone and weeds out most bad values.
       if (await passes(false) && await passes(true)) { fix = one; break; }
     }
-    if (fix) f.text += `; tested fix: ${fix.prop === 'wrap' ? 'wrap it in a box with overflow-x: auto' : `${fix.prop}: ${fix.value}`}${fix.self ? '' : ` on ${fix.on.slice(0, 3).join(', ')}`} (whole page measured again at ${sizes}: fewer problems, none new)`;
+    if (fix) f.text += `; tested fix: ${fix.prop === 'wrap' ? 'wrap it in a box with overflow-x: auto' : `${fix.prop}: ${fix.value}`}${fix.self ? '' : ` on ${fix.on.slice(0, 3).join(', ')}`}${fix.self && f.also.size > 1 ? ' on every one' : ''} (whole page measured again at ${sizes}: fewer problems, none new)`;
     else f.text += `${f.cause ? `; cause: ${f.cause}` : ''}${f.tries.length ? '; no simple fix passed when the whole page was measured again' : ''}`;
   }
 }

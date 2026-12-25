@@ -20,14 +20,17 @@ function png(width, height, paint) {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) rows.set(paint(x, y), y * (width * 3 + 1) + 1 + x * 3);
   return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 }
-const run = (...args) => new Promise(ok => {
+// One browser at a time: each run waits for the one before it.
+let queue = Promise.resolve();
+const run = (...args) => (queue = queue.then(() => start(args)));
+const start = args => new Promise(ok => {
   const child = spawn(process.execPath, [script, ...args]);
   let out = '', err = '';
   child.stdout.on('data', d => { out += d; }); child.stderr.on('data', d => { err += d; });
   child.on('close', code => ok({ code, out, err }));
 });
 
-describe('plumb', { concurrency: true }, () => {
+describe('plumb', () => {
 before(() => {
   for (const f of readdirSync(join(here, 'fixtures'))) copyFileSync(join(here, 'fixtures', f), join(dir, f));
   const photo = (x, y) => [60 + x % 150, 90 + y % 80, 160];
@@ -71,14 +74,51 @@ test('names every planted fault, and --since tells what changed', async () => {
   const page = readFileSync(join(dir, 'broken.html'), 'utf8');
   writeFileSync(join(dir, 'broken.html'), page.replace('#wide{width:520px', '#wide{max-width:520px').replace('.stack>div:nth-child(2){margin-bottom:19px}', ''));
   const again = await run(join(dir, 'broken.html'), '--since', sheet.replace('.png', '.json'), '--out', join(dir, 'after.png'));
-  assert.match(again.out, /since last run: 2 fixed, \d+ remain, 0 new/);
+  assert.match(again.out, /since last run: problems 2 fixed, \d+ remain, 0 new; notes 0 gone, \d+ remain, 0 new/);
+});
+
+test('names near misses, and calls the unclear ones notes', async () => {
+  const file = join(dir, 'near.html'), { out } = await run(file, '--json', '--out', join(dir, 'near.png')), { findings } = JSON.parse(out);
+  const planted = [['problem', 'align', 'p.sub', '6 px'], ['problem', 'align', '#fixed', '10 px'], ['problem', 'align', '#low', '6 px'], ['problem', 'padding', 'header', '18 px right margin'], ['problem', 'theme', '#note', '#f4f4f2'],
+    ['note', 'align', '#raised', '8 px above'], ['note', 'padding', 'footer', '34 at its right'], ['note', 'theme', '#paper', 'leave it']];
+  assert.deepEqual(planted.filter(([level, kind, sel, text]) => !findings.some(f => f.level === level && f.kind === kind && f.selector === sel && f.text.includes(text))), []);
+  assert.deepEqual(findings.filter(f => /align|padding|theme/.test(f.kind)).length, planted.length, 'and nothing else');
+
+  // The fix it offers has to hold when someone pastes it in.
+  const [, fix] = findings.find(f => f.selector === '#fixed' && f.kind === 'overflow').text.match(/tested fix: (.+?) \(whole page/);
+  writeFileSync(file, readFileSync(file, 'utf8').replace('</style>', `#fixed{${fix}}</style>`));
+  const again = await run(file, '--since', join(dir, 'near.json'), '--out', join(dir, 'near2.png'));
+  assert.match(again.out, /since last run: problems [1-9]\d* fixed, \d+ remain, 0 new; notes 0 gone, \d+ remain, 0 new/);
+});
+
+test('gives the cause and no fix when every value makes something else worse', async () => {
+  const file = join(dir, 'stuck.html');
+  writeFileSync(file, '<!doctype html><meta name=viewport content="width=device-width"><style>body{font:16px/24px system-ui;margin:24px}#w{width:520px;height:48px;overflow:hidden}</style><h1>Stuck</h1><div id=w>Two lines of text fit in this box at its fixed width, but a narrower box would need three or four and cut them off.</div>');
+  const { out } = await run(file, '--sizes', '390x844', '--themes', 'light', '--out', join(dir, 'stuck.png'));
+  assert.match(out, /overflow #w .*cause: its width is fixed; no simple fix passed/);
+  assert.doesNotMatch(out, /tested fix/);
+
+  writeFileSync(file, '<!doctype html><meta name=viewport content="width=device-width"><style>body{font:16px/24px system-ui;margin:24px}</style><h1>Table</h1><table style="width:520px"><tr><td>One</td><td>Two</td></tr></table><p>After.</p>');
+  const table = await run(file, '--themes', 'light', '--out', join(dir, 'table.png'));
+  assert.match(table.out, /overflow table .*tested fix: wrap it in a box/);
+});
+
+test('crops reach a finding that is off screen', async () => {
+  const file = join(dir, 'far.html'), sheet = join(dir, 'far.png'), box = 'height:30px;overflow:hidden;margin:0;width:250px;color:#000';
+  writeFileSync(file, `<!doctype html><meta name=viewport content="width=device-width"><style>body{font:16px/24px system-ui;margin:24px}.r{display:flex;gap:300px}.r>*{flex:none}</style><h1>Far</h1>
+    <div class=r style="overflow-x:auto;width:300px" tabindex=0><p>Near</p><p id=a style="${box};background:#f0f">Hidden in a rail that scrolls sideways, on more lines than fit</p></div><div class=r><p>Near</p><p id=b style="${box};background:#0ff">Past the edge of the page itself, on more lines than fit</p></div>`);
+  await run(file, '--sizes', '390x844', '--themes', 'light', '--out', sheet);
+  const { data } = decodePng(readFileSync(sheet)), seen = { a: 0, b: 0 };
+  for (let i = 0; i < data.length; i += 3) { if (data[i] > 240 && data[i + 1] < 15 && data[i + 2] > 240) seen.a++; if (data[i] < 15 && data[i + 1] > 240 && data[i + 2] > 240) seen.b++; }
+  assert.ok(seen.a > 5000 && seen.b > 5000, JSON.stringify(seen));
 });
 
 test('finds no problems on clean pages', async () => {
-  await Promise.all(['landing', 'dashboard', 'settings'].map(async name => {
+  await Promise.all(['landing', 'dashboard', 'settings', 'offsets'].map(async name => {
     const { code, out } = await run(join(dir, `clean-${name}.html`), '--out', join(dir, `${name}.png`));
     assert.equal(code, 0, out);
     assert.match(out, /390 dark/);
+    assert.doesNotMatch(out, / (align|theme|padding) /, 'offsets made on purpose stay silent');
   }));
 });
 
