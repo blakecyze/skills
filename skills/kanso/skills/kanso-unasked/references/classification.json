@@ -1,0 +1,17 @@
+{
+  "ask": ["Add an Export CSV button to the reports page"],
+  "asked": [
+    {"kind": "asked", "quote": "Export CSV button", "hunks": ["h4:3-5"]},
+    {"kind": "needed", "quote": "Export CSV", "because": "Nothing else produces CSV", "hunks": ["h3"]}
+  ],
+  "items": [
+    {
+      "title": "Removed the rate limit check from fetchRows",
+      "kind": "removed",
+      "impact": "high",
+      "why": "Anyone can now hammer this endpoint.",
+      "question": "Was this meant to go?",
+      "hunks": ["h2"]
+    }
+  ]
+}

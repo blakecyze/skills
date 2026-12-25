@@ -41,27 +41,7 @@ Ask of each: **would the request fail without this?**
 
 A `decision` is one the user would want to know about: defaults, limits, truncation, retention, timing, permissions, wording users will read. Variable names and routine structure do not count. A decision sits on top of its lines, which still need their own `asked` or `needed` entry.
 
-Split a mixed hunk by new-file lines: `h5:17-21`. Choose lines that leave the code whole, because a diff often pairs a closing brace with the wrong block. `show <hunk>` prints a shortened hunk in full. Group one idea's hunks into one item. Write this JSON to a temporary file outside the repo:
-
-```json
-{
-  "ask": ["Add an Export CSV button to the reports page"],
-  "asked": [
-    {"kind": "asked", "quote": "Export CSV button", "hunks": ["h4:3-5"]},
-    {"kind": "needed", "quote": "Export CSV", "because": "Nothing else produces CSV", "hunks": ["h3"]}
-  ],
-  "items": [
-    {
-      "title": "Removed the rate limit check from fetchRows",
-      "kind": "removed",
-      "impact": "high",
-      "why": "Anyone can now hammer this endpoint.",
-      "question": "Was this meant to go?",
-      "hunks": ["h2"]
-    }
-  ]
-}
-```
+Split a mixed hunk by new-file lines: `h5:17-21`. Choose lines that leave the code whole, because a diff often pairs a closing brace with the wrong block. `show <hunk>` prints a shortened hunk in full. Group one idea's hunks into one item. Copy the shape of [classification.json](references/classification.json) into a temporary file outside the repo.
 
 `quote` must appear verbatim in `ask`. State `why` as the consequence, leaving out your reason for doing it.
 

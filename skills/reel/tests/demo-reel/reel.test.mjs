@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const scripts = join(dirname(fileURLToPath(import.meta.url)), '../../skills/demo-reel/scripts');
 const { chord, dice, ease, follower, reach } = await import(join(scripts, 'director.mjs'));
-const { stillness, teleports } = await import(join(scripts, 'check.mjs'));
+const { cadence, stillness, teleports } = await import(join(scripts, 'check.mjs'));
 const dir = mkdtempSync(join(tmpdir(), 'reel test '));
 after(() => rmSync(dir, { recursive: true, force: true }));
 const hasFfmpeg = !spawnSync('ffmpeg', ['-version']).error;
@@ -120,4 +120,10 @@ test('dead time, a blank opening, and a missing target', { skip: !hasFfmpeg }, (
   assert.equal(code, 4, text); assert.match(text, /first frame is almost blank/); assert.match(text, /nothing moves from 0 to/);
   const lost = film('lost', { steps: [{ click: '#nope' }] });
   assert.equal(lost.code, 2, lost.text); assert.match(lost.text, /Nothing matches "#nope"[\s\S]*on screen: #go · #dead/);
+});
+
+test('cadence spots a clip filmed too slowly, and forgives easing', () => {
+  assert.equal(cadence(Array.from({ length: 180 }, (_, i) => i % 5 ? 0 : 500), 60), 12);
+  assert.equal(cadence(Array.from({ length: 180 }, (_, i) => i % 60 > 40 ? 5 : 500), 60), 60);
+  assert.equal(cadence(Array(180).fill(0), 60), null);
 });

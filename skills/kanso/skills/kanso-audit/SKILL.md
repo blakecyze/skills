@@ -1,6 +1,6 @@
 ---
 name: kanso-audit
-description: "Use when asked to review, audit, check, or look over code, a diff, branch, or PR, or to clean up, simplify, tighten, refactor, or de-slop it. Also for \"is this ready to merge\", \"harsh\" or \"nuclear\" structural reviews, and a second opinion from codex or cursor. Finds real bugs, then takes added code out piece by piece to see what the tests never miss. Not for tracing changes to the request (kanso-unasked)."
+description: "Use when asked to review, audit, check, or look over code, a diff, branch, or PR, or to clean up, simplify, tighten, refactor, or de-slop it, or when code feels bloated. Also for \"is this ready to merge\", \"harsh\" or \"nuclear\" structural reviews, and a second opinion from codex or cursor. Finds real bugs, then takes added code out piece by piece to see what the tests never miss. Not for tracing changes to the request (kanso-unasked)."
 argument-hint: "[path|branch|PR] [nuclear] [second opinion]"
 ---
 
