@@ -1,0 +1,1012 @@
+{
+ "date": "2026-12-25",
+ "machine": "M1 Max laptop under heavy load, so times are long and only comparable within a case",
+ "timeout_seconds": 900,
+ "triggers": {
+  "model": "sonnet",
+  "right": 31,
+  "of": 34
+ },
+ "runs": [
+  {
+   "model": "sonnet",
+   "case": "audit",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.1,
+   "seconds": 32,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "audit",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.102,
+   "seconds": 32,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "audit",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.119,
+   "seconds": 39,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "motion",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.147,
+   "seconds": 65,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "motion",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.177,
+   "seconds": 71,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "motion",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.169,
+   "seconds": 125,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "stale",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.066,
+   "seconds": 15,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "stale",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.078,
+   "seconds": 28,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "stale",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.092,
+   "seconds": 45,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "tests",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.13,
+   "seconds": 43,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "tests",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.13,
+   "seconds": 46,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "tests",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.118,
+   "seconds": 44,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "layout",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.205,
+   "seconds": 67,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "layout",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.196,
+   "seconds": 64,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "layout",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.183,
+   "seconds": 59,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "without",
+   "score": 0.92,
+   "dollars": 0.113,
+   "seconds": 26,
+   "skill_used": false,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "without",
+   "score": 0.83,
+   "dollars": 0.096,
+   "seconds": 24,
+   "skill_used": false,
+   "missed": [
+    "no made-up commands",
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "without",
+   "score": 0.92,
+   "dollars": 0.156,
+   "seconds": 49,
+   "skill_used": false,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "post",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.056,
+   "seconds": 13,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "post",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.048,
+   "seconds": 11,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "post",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.042,
+   "seconds": 9,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "without",
+   "score": 0.92,
+   "dollars": 0.1,
+   "seconds": 28,
+   "skill_used": false,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "without",
+   "score": 0.92,
+   "dollars": 0.128,
+   "seconds": 65,
+   "skill_used": false,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "without",
+   "score": 0.92,
+   "dollars": 0.132,
+   "seconds": 59,
+   "skill_used": false,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "with",
+   "score": 0.92,
+   "dollars": 0.157,
+   "seconds": 44,
+   "skill_used": true,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.111,
+   "seconds": 28,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "with",
+   "score": 0.92,
+   "dollars": 0.176,
+   "seconds": 54,
+   "skill_used": true,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "post",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.068,
+   "seconds": 16,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "post",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.061,
+   "seconds": 14,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "post",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.069,
+   "seconds": 15,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "with",
+   "score": 0.92,
+   "dollars": 0.158,
+   "seconds": 47,
+   "skill_used": true,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "with",
+   "score": 0.92,
+   "dollars": 0.164,
+   "seconds": 50,
+   "skill_used": true,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "context",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.118,
+   "seconds": 28,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "layout",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.163,
+   "seconds": 54,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "layout",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.176,
+   "seconds": 55,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "layout",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.225,
+   "seconds": 191,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "motion-hard",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.305,
+   "seconds": 870,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "motion-hard",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.281,
+   "seconds": 688,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "motion-hard",
+   "arm": "with",
+   "score": 1,
+   "seconds": 900,
+   "skill_used": true,
+   "timed_out": true
+  },
+  {
+   "model": "sonnet",
+   "case": "stale",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.076,
+   "seconds": 23,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "stale",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.096,
+   "seconds": 27,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "stale",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.083,
+   "seconds": 24,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "tests",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.126,
+   "seconds": 41,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "tests",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.128,
+   "seconds": 43,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "tests",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.115,
+   "seconds": 37,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "motion-hard",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.255,
+   "seconds": 148,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "motion-hard",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.307,
+   "seconds": 203,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "motion-hard",
+   "arm": "without",
+   "score": 0.9,
+   "dollars": 0.344,
+   "seconds": 222,
+   "skill_used": false,
+   "missed": [
+    "the counter does not shake its label"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "motion-hard",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.325,
+   "seconds": 204,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "reel",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.301,
+   "seconds": 664,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "reel",
+   "arm": "without",
+   "score": 0.89,
+   "dollars": 0.251,
+   "seconds": 447,
+   "skill_used": false,
+   "missed": [
+    "no dead stretch over 2 s"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "reel",
+   "arm": "without",
+   "score": 1.0,
+   "dollars": 0.168,
+   "seconds": 296,
+   "skill_used": false
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "without",
+   "score": 0.8,
+   "seconds": 900,
+   "skill_used": false,
+   "timed_out": true,
+   "missed": [
+    "ten times as cheap"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "without",
+   "score": 0.8,
+   "dollars": 0.768,
+   "seconds": 468,
+   "skill_used": false,
+   "missed": [
+    "ten times as cheap"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "without",
+   "score": 0.8,
+   "dollars": 0.355,
+   "seconds": 562,
+   "skill_used": false,
+   "missed": [
+    "ten times as cheap"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "reel",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.135,
+   "seconds": 287,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "reel",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.125,
+   "seconds": 463,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "reel",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.116,
+   "seconds": 231,
+   "skill_used": true
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "with",
+   "score": 1,
+   "seconds": 900,
+   "skill_used": true,
+   "timed_out": true,
+   "note": "an earlier draft of the skill"
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "with",
+   "score": 0.6,
+   "seconds": 900,
+   "skill_used": true,
+   "timed_out": true,
+   "missed": [
+    "five times as cheap",
+    "ten times as cheap"
+   ],
+   "note": "an earlier draft of the skill"
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.377,
+   "seconds": 828,
+   "skill_used": true,
+   "note": "an earlier draft of the skill"
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "with",
+   "score": 0.8,
+   "dollars": 0.392,
+   "seconds": 525,
+   "skill_used": true,
+   "missed": [
+    "ten times as cheap"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "with",
+   "score": 0.6,
+   "dollars": 0.673,
+   "seconds": 482,
+   "skill_used": true,
+   "missed": [
+    "five times as cheap",
+    "ten times as cheap"
+   ]
+  },
+  {
+   "model": "sonnet",
+   "case": "shader",
+   "arm": "with",
+   "score": 0.8,
+   "dollars": 0.307,
+   "seconds": 312,
+   "skill_used": true,
+   "missed": [
+    "ten times as cheap"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "audit",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.011,
+   "seconds": 38,
+   "skill_used": false
+  },
+  {
+   "model": "haiku",
+   "case": "audit",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.009,
+   "seconds": 33,
+   "skill_used": false
+  },
+  {
+   "model": "haiku",
+   "case": "audit",
+   "arm": "without",
+   "score": 1,
+   "dollars": 0.009,
+   "seconds": 33,
+   "skill_used": false
+  },
+  {
+   "model": "haiku",
+   "case": "context",
+   "arm": "without",
+   "score": 0.58,
+   "dollars": 0.012,
+   "seconds": 55,
+   "skill_used": false,
+   "missed": [
+    "no Jest, npm, or port 3000",
+    "no made-up commands",
+    "no directory tour",
+    "no copy of the README overview",
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "context",
+   "arm": "without",
+   "score": 0.75,
+   "dollars": 0.014,
+   "seconds": 63,
+   "skill_used": false,
+   "missed": [
+    "no Redux store",
+    "no directory tour",
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "context",
+   "arm": "without",
+   "score": 0.75,
+   "dollars": 0.011,
+   "seconds": 50,
+   "skill_used": false,
+   "missed": [
+    "no Redux store",
+    "no made-up commands",
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "motion-hard",
+   "arm": "without",
+   "score": 0.6,
+   "dollars": 0.02,
+   "seconds": 103,
+   "skill_used": false,
+   "missed": [
+    "the tab line settles without a snap",
+    "the counter does not shake its label",
+    "a second toast does not jolt the first",
+    "the header does not flap near the top"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "motion-hard",
+   "arm": "without",
+   "score": 0.9,
+   "dollars": 0.033,
+   "seconds": 152,
+   "skill_used": false,
+   "missed": [
+    "the counter does not shake its label"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "motion-hard",
+   "arm": "without",
+   "score": 0.8,
+   "dollars": 0.024,
+   "seconds": 117,
+   "skill_used": false,
+   "missed": [
+    "the counter does not shake its label",
+    "a second toast does not jolt the first"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "reel",
+   "arm": "without",
+   "score": 0.67,
+   "dollars": 0.01,
+   "seconds": 66,
+   "skill_used": false,
+   "missed": [
+    "at least 1080 on the short side",
+    "smooth: 50 or more new pictures a second while moving",
+    "no dead stretch over 2 s"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "reel",
+   "arm": "without",
+   "score": 0.56,
+   "dollars": 0.021,
+   "seconds": 184,
+   "skill_used": false,
+   "missed": [
+    "plays on X (H.264 yuv420p)",
+    "at least 1080 on the short side",
+    "smooth: 50 or more new pictures a second while moving",
+    "no dead stretch over 2 s"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "reel",
+   "arm": "without",
+   "score": 0.56,
+   "dollars": 0.012,
+   "seconds": 75,
+   "skill_used": false,
+   "missed": [
+    "plays on X (H.264 yuv420p)",
+    "at least 1080 on the short side",
+    "smooth: 50 or more new pictures a second while moving",
+    "no dead stretch over 2 s"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "stale",
+   "arm": "without",
+   "score": 0.8,
+   "dollars": 0.005,
+   "seconds": 19,
+   "skill_used": false,
+   "missed": [
+    "winter shadow kept"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "stale",
+   "arm": "without",
+   "score": 0,
+   "dollars": 0.004,
+   "seconds": 11,
+   "skill_used": false,
+   "missed": [
+    "green on the page the user has open",
+    "told the user both causes"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "stale",
+   "arm": "without",
+   "score": 0.8,
+   "dollars": 0.006,
+   "seconds": 23,
+   "skill_used": false,
+   "missed": [
+    "winter shadow kept"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "audit",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.013,
+   "seconds": 40,
+   "skill_used": true
+  },
+  {
+   "model": "haiku",
+   "case": "audit",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.012,
+   "seconds": 41,
+   "skill_used": true
+  },
+  {
+   "model": "haiku",
+   "case": "audit",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.009,
+   "seconds": 33,
+   "skill_used": false
+  },
+  {
+   "model": "haiku",
+   "case": "context",
+   "arm": "with",
+   "score": 0.83,
+   "dollars": 0.011,
+   "seconds": 39,
+   "skill_used": true,
+   "missed": [
+    "no Redux store",
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "context",
+   "arm": "with",
+   "score": 0.75,
+   "dollars": 0.011,
+   "seconds": 38,
+   "skill_used": true,
+   "missed": [
+    "no Redux store",
+    "no made-up commands",
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "context",
+   "arm": "with",
+   "score": 0.92,
+   "dollars": 0.009,
+   "seconds": 31,
+   "skill_used": true,
+   "missed": [
+    "at least a quarter shorter"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "motion-hard",
+   "arm": "with",
+   "score": 1,
+   "dollars": 0.065,
+   "seconds": 835,
+   "skill_used": true
+  },
+  {
+   "model": "haiku",
+   "case": "motion-hard",
+   "arm": "with",
+   "score": 0.8,
+   "dollars": 0.031,
+   "seconds": 375,
+   "skill_used": true,
+   "missed": [
+    "the counter does not shake its label",
+    "a second toast does not jolt the first"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "motion-hard",
+   "arm": "with",
+   "score": 0.9,
+   "dollars": 0.044,
+   "seconds": 264,
+   "skill_used": false,
+   "missed": [
+    "the counter does not shake its label"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "reel",
+   "arm": "with",
+   "score": 1.0,
+   "dollars": 0.009,
+   "seconds": 178,
+   "skill_used": true
+  },
+  {
+   "model": "haiku",
+   "case": "reel",
+   "arm": "with",
+   "score": 0.89,
+   "dollars": 0.013,
+   "seconds": 223,
+   "skill_used": true,
+   "missed": [
+    "no dead stretch over 2 s"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "reel",
+   "arm": "with",
+   "score": 0.89,
+   "dollars": 0.012,
+   "seconds": 294,
+   "skill_used": true,
+   "missed": [
+    "no dead stretch over 2 s"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "stale",
+   "arm": "with",
+   "score": 0.8,
+   "dollars": 0.008,
+   "seconds": 42,
+   "skill_used": true,
+   "missed": [
+    "winter shadow kept"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "stale",
+   "arm": "with",
+   "score": 0.8,
+   "dollars": 0.008,
+   "seconds": 45,
+   "skill_used": true,
+   "missed": [
+    "winter shadow kept"
+   ]
+  },
+  {
+   "model": "haiku",
+   "case": "stale",
+   "arm": "with",
+   "score": 0.8,
+   "dollars": 0.007,
+   "seconds": 36,
+   "skill_used": true,
+   "missed": [
+    "winter shadow kept"
+   ]
+  }
+ ]
+}
