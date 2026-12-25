@@ -574,7 +574,7 @@ export async function layoutFaults({ phone }) {
   for (const [i, x] of column.entries()) {
     const others = column.filter(y => y !== x && !y.el.contains(x.el) && !x.el.contains(y.el));
     const line = others.find(y => Math.abs(y.l - x.l) >= 1.5 && Math.abs(y.l - x.l) <= 3.5)?.l;
-    if (line === undefined) continue;
+    if (line === undefined || hung(x.el, x.l - line)) continue;
     const on = others.filter(y => near(y.l, line)), with_ = others.filter(y => near(y.l, x.l, 1));
     if (on.length < 4 || with_.length || new Set(on.map(y => y.el.parentElement)).size < 2) continue;
     const before = column.slice(0, i).findLast(y => y.b <= x.t + 1 && !y.el.contains(x.el)), after = column.slice(i + 1).find(y => y.t >= x.b - 1);
