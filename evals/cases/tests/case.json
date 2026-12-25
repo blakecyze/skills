@@ -1,0 +1,1 @@
+{"plugin": "litmus", "skill": "litmus-tests", "prompt": "our tests for cart.py are all green but bugs keep getting through. make the tests good enough that they'd actually catch mistakes. cart.py itself is correct, don't change it. run them with python3 -m unittest"}

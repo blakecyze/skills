@@ -1,0 +1,37 @@
+{
+  "name": "pop",
+  "about": "Bubble wrap, lips and corks. Bright, bouncy and fun; quick upward pops where other kits would ding.",
+  "room": { "decay": 100, "mix": 0.1 },
+  "sounds": {
+    "tap": { "role": "frequent", "layers": [
+      { "voice": "tone", "pitch": [330, 1050], "glide": 17, "attack": 1, "hold": 9, "decay": 30 },
+      { "voice": "noise", "attack": 0.3, "decay": 9, "gain": -13, "filter": { "type": "bandpass", "freq": 2200, "q": 0.8 } }
+    ] },
+    "on": { "role": "occasional", "level": -32, "layers": [
+      { "voice": "tone", "pitch": [290, 1350], "glide": 34, "attack": 2, "hold": 24, "decay": 42 },
+      { "voice": "noise", "attack": 0.3, "decay": 14, "delay": 27, "gain": -12, "filter": { "type": "bandpass", "freq": 2600, "q": 0.8 } }
+    ] },
+    "off": { "role": "occasional", "level": -33, "layers": [
+      { "voice": "tone", "pitch": [1050, 270], "glide": 38, "attack": 1.5, "hold": 24, "decay": 50 },
+      { "voice": "noise", "attack": 0.3, "decay": 10, "gain": -13, "filter": { "type": "bandpass", "freq": 1700, "q": 0.8 } }
+    ] },
+    "send": { "role": "occasional", "level": -32, "layers": [
+      { "voice": "noise", "attack": 75, "decay": 90, "width": 0.6, "pan": [-0.3, 0.3], "gain": -8, "filter": { "type": "bandpass", "freq": [600, 3600], "q": 1.1 } },
+      { "voice": "tone", "pitch": [380, 1500], "glide": 26, "attack": 1.2, "hold": 15, "decay": 45, "delay": 105 }
+    ] },
+    "success": { "role": "occasional", "level": -30, "layers": [
+      { "voice": "tone", "pitch": [360, 860], "glide": 22, "attack": 1.2, "hold": 12, "decay": 60, "repeat": { "notes": [0, 4, 7], "every": 78 } },
+      { "voice": "tone", "wave": "triangle", "pitch": [720, 1720], "glide": 22, "attack": 1.2, "hold": 8, "decay": 30, "gain": -14, "repeat": { "notes": [0, 4, 7], "every": 78 } },
+      { "voice": "noise", "attack": 0.3, "decay": 9, "gain": -15, "filter": { "type": "bandpass", "freq": 2600, "q": 0.8 }, "repeat": { "count": 3, "every": 78 } }
+    ] },
+    "error": { "role": "occasional", "level": -31, "layers": [
+      { "voice": "tone", "wave": "triangle", "pitch": [560, 230], "glide": 48, "attack": 2, "hold": 26, "decay": 65, "repeat": { "notes": [0, -3], "every": 120 } },
+      { "voice": "noise", "attack": 0.4, "decay": 14, "gain": -14, "filter": { "type": "bandpass", "freq": 1100, "q": 0.8 }, "repeat": { "count": 2, "every": 120 } }
+    ] },
+    "celebrate": { "role": "rare", "room": { "decay": 300, "mix": 0.2 }, "layers": [
+      { "voice": "tone", "pitch": [380, 960], "glide": 18, "attack": 1.2, "hold": 9, "decay": 45, "width": 0.9, "repeat": { "count": 26, "over": 720, "notes": [0, 2, 4, 7, 9, 12], "fade": 14 } },
+      { "voice": "noise", "attack": 0.5, "decay": 10, "width": 0.9, "gain": -10, "repeat": { "count": 60, "over": 950, "spread": 10, "fade": 22 }, "filter": { "type": "bandpass", "freq": 3600, "q": 1.4 } },
+      { "voice": "noise", "attack": 90, "decay": 700, "width": 0.9, "gain": -21, "filter": { "type": "bandpass", "freq": [1200, 6500], "q": 0.7 } }
+    ] }
+  }
+}

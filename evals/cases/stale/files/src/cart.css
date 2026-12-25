@@ -1,0 +1,3 @@
+.cart { max-width: 480px; margin: 60px auto; font: 16px/1.5 system-ui; }
+.cart li { display: flex; justify-content: space-between; }
+.cart__footer { display: flex; justify-content: space-between; margin-top: 32px; }

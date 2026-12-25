@@ -1,0 +1,29 @@
+{
+  "name": "felt",
+  "about": "Piano hammers, cushions and brushed cloth. The softest kit, for calm, reading and night use.",
+  "room": { "decay": 160, "mix": 0.14 },
+  "sounds": {
+    "tap": { "role": "frequent", "layers": [
+      { "voice": "strike", "material": "felt", "pitch": 430, "decay": 60, "hardness": 0.2, "contact": 0.3 },
+      { "voice": "noise", "attack": 3, "decay": 28, "gain": -13, "filter": { "type": "bandpass", "freq": 1300, "q": 0.7 } }
+    ] },
+    "on": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "strike", "material": "felt", "pitch": 390, "decay": 60, "contact": 0.3, "gain": -4 },
+      { "voice": "strike", "material": "felt", "pitch": 585, "decay": 95, "hardness": 0.25, "contact": 0.2, "delay": 70 }
+    ] },
+    "off": { "role": "occasional", "level": -35, "layers": [
+      { "voice": "strike", "material": "felt", "pitch": 520, "decay": 60, "hardness": 0.2, "contact": 0.3, "gain": -3 },
+      { "voice": "strike", "material": "felt", "pitch": 350, "decay": 90, "contact": 0.2, "delay": 70 }
+    ] },
+    "swipe": { "role": "occasional", "level": -37, "layers": [
+      { "voice": "noise", "attack": 70, "decay": 190, "width": 0.5, "pan": [-0.35, 0.35], "filter": { "type": "bandpass", "freq": [500, 1900, 800], "q": 0.8, "glide": 230 } }
+    ] },
+    "success": { "role": "occasional", "level": -32, "layers": [
+      { "voice": "strike", "material": "felt", "partials": [[1, 0], [2.003, -9], [3.011, -17], [4.03, -26]], "damp": 1.1, "pitch": 392, "decay": 330, "hardness": 0.22, "contact": 0.25, "repeat": { "notes": [0, 5], "every": 130 } }
+    ] },
+    "error": { "role": "occasional", "level": -32, "layers": [
+      { "voice": "strike", "material": "felt", "pitch": 349, "decay": 110, "hardness": 0.22, "contact": 0.4, "repeat": { "notes": [0, -5], "every": 140 } },
+      { "voice": "noise", "attack": 4, "decay": 50, "gain": -8, "filter": { "type": "bandpass", "freq": 850, "q": 0.7 }, "repeat": { "count": 2, "every": 140 } }
+    ] }
+  }
+}

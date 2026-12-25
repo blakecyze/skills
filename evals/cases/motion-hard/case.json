@@ -1,0 +1,1 @@
+{"plugin": "flow", "skill": "flow-motion", "prompt": "people keep telling me the animations in this app glitch but they never say which. go through every interaction on index.html (sorting, tabs, the counter, toasts, scrolling, opening a note) and fix whatever is actually wrong with the motion. keep durations, distances and feel as they are otherwise. don't ask me anything"}

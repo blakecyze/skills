@@ -1,0 +1,29 @@
+{
+  "name": "skin",
+  "about": "Fingers on a small hand drum. Playful, human and low, with rhythm doing the work that pitch usually does.",
+  "room": { "decay": 130, "mix": 0.12 },
+  "sounds": {
+    "tap": { "role": "frequent", "layers": [
+      { "voice": "strike", "material": "skin", "pitch": 410, "decay": 55, "hardness": 0.45, "contact": 0.4 }
+    ] },
+    "on": { "role": "occasional", "level": -33, "layers": [
+      { "voice": "strike", "material": "skin", "pitch": 310, "decay": 70, "hardness": 0.4, "contact": 0.4, "gain": -5 },
+      { "voice": "strike", "material": "skin", "pitch": 520, "decay": 75, "hardness": 0.5, "contact": 0.4, "delay": 75 }
+    ] },
+    "off": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "strike", "material": "skin", "pitch": 480, "decay": 55, "hardness": 0.45, "contact": 0.4, "gain": -4 },
+      { "voice": "strike", "material": "skin", "pitch": 280, "decay": 95, "hardness": 0.3, "contact": 0.3, "delay": 75 }
+    ] },
+    "roll": { "role": "occasional", "level": -33, "layers": [
+      { "voice": "strike", "material": "skin", "pitch": 450, "decay": 45, "hardness": 0.5, "contact": 0.5, "gain": -7, "repeat": { "notes": [0, 1, 2], "every": 48 } },
+      { "voice": "strike", "material": "skin", "pitch": 300, "decay": 110, "hardness": 0.45, "contact": 0.4, "delay": 160 }
+    ] },
+    "success": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "skin", "pitch": 350, "decay": 90, "hardness": 0.45, "contact": 0.4, "gain": -3, "repeat": { "notes": [0, 5], "every": 85 } },
+      { "voice": "strike", "material": "skin", "pitch": 620, "decay": 150, "hardness": 0.6, "contact": 0.6, "delay": 245 }
+    ] },
+    "error": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "skin", "pitch": 225, "decay": 120, "hardness": 0.55, "contact": 0.6, "damp": 0.5, "repeat": { "notes": [0, 0], "every": 150 } }
+    ] }
+  }
+}

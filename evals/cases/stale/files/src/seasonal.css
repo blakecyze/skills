@@ -1,0 +1,3 @@
+/* Winter sale look, on until March */
+[data-season="winter"] { --sale: #2f6fed; }
+[data-season="winter"] .cart__footer .button:not(.button--quiet) { background: var(--sale); box-shadow: 0 2px 0 #0003; }

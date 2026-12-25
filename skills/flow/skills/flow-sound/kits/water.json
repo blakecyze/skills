@@ -1,0 +1,36 @@
+{
+  "name": "water",
+  "about": "Single drops and small bubbles. A bubble's pitch climbs as it closes, so nothing here holds a note.",
+  "room": { "decay": 240, "mix": 0.18 },
+  "sounds": {
+    "tap": { "role": "frequent", "room": { "decay": 120, "mix": 0.12 }, "layers": [
+      { "voice": "tone", "pitch": [560, 1250], "glide": 24, "attack": 1.5, "hold": 9, "decay": 40 },
+      { "voice": "noise", "attack": 0.4, "decay": 7, "gain": -20, "filter": { "type": "highpass", "freq": 3000 } }
+    ] },
+    "on": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "tone", "pitch": [430, 900], "glide": 30, "attack": 2, "hold": 12, "decay": 55, "gain": -4 },
+      { "voice": "tone", "pitch": [700, 1600], "glide": 30, "attack": 2, "hold": 12, "decay": 65, "delay": 58 }
+    ] },
+    "off": { "role": "occasional", "level": -35, "layers": [
+      { "voice": "tone", "pitch": [760, 1350], "glide": 26, "attack": 2, "hold": 10, "decay": 48, "gain": -3 },
+      { "voice": "tone", "pitch": [380, 640], "glide": 40, "attack": 3, "hold": 14, "decay": 80, "delay": 60 }
+    ] },
+    "send": { "role": "occasional", "level": -32, "layers": [
+      { "voice": "tone", "pitch": [260, 1000], "glide": 80, "attack": 5, "hold": 55, "decay": 80 },
+      { "voice": "noise", "attack": 25, "decay": 150, "width": 0.7, "gain": -19, "delay": 40, "filter": { "type": "bandpass", "freq": [1500, 4200], "q": 0.8 } },
+      { "voice": "tone", "pitch": [900, 1500], "glide": 30, "attack": 1.5, "decay": 40, "width": 0.7, "gain": -13, "delay": 110, "repeat": { "count": 4, "over": 130, "spread": 6, "fade": 9 } }
+    ] },
+    "success": { "role": "occasional", "level": -32, "layers": [
+      { "voice": "tone", "pitch": [500, 980], "glide": 32, "attack": 2, "hold": 13, "decay": 90, "repeat": { "notes": [0, 4, 9], "every": 88 } },
+      { "voice": "noise", "attack": 0.4, "decay": 9, "gain": -20, "filter": { "type": "highpass", "freq": 3500 }, "repeat": { "count": 3, "every": 88 } }
+    ] },
+    "error": { "role": "occasional", "level": -32, "layers": [
+      { "voice": "tone", "pitch": [500, 270], "glide": 60, "attack": 4, "hold": 30, "decay": 100, "repeat": { "notes": [0, -4], "every": 135 } },
+      { "voice": "tone", "wave": "triangle", "pitch": [1000, 540], "glide": 60, "attack": 4, "hold": 20, "decay": 70, "gain": -11, "repeat": { "notes": [0, -4], "every": 135 } }
+    ] },
+    "stream": { "role": "ambient", "loop": 9000, "layers": [
+      { "voice": "noise", "width": 0.9, "gain": [-14, -11, -15, -14], "filter": { "type": "bandpass", "freq": [520, 760, 600, 520], "q": 0.5 } },
+      { "voice": "tone", "pitch": [480, 960], "glide": 30, "attack": 3, "hold": 12, "decay": 55, "width": 0.8, "gain": -10, "repeat": { "count": 190, "spread": 14, "fade": 26 } }
+    ] }
+  }
+}

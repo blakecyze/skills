@@ -1,0 +1,33 @@
+{
+  "name": "wood",
+  "about": "A small hardwood box and its lid. Warm, dry, certain. The safest choice for tools used all day.",
+  "room": { "decay": 90, "mix": 0.1 },
+  "sounds": {
+    "tap": { "role": "frequent", "layers": [
+      { "voice": "strike", "material": "wood", "pitch": 640, "decay": 48, "hardness": 0.66, "contact": 0.35 }
+    ] },
+    "tick": { "role": "frequent", "level": -38, "layers": [
+      { "voice": "strike", "material": "wood", "pitch": 1450, "decay": 26, "hardness": 0.85, "contact": 0.5 }
+    ] },
+    "on": { "role": "occasional", "level": -33, "layers": [
+      { "voice": "strike", "material": "wood", "pitch": 560, "decay": 40, "hardness": 0.69, "contact": 0.4, "gain": -5 },
+      { "voice": "strike", "material": "wood", "pitch": 840, "decay": 60, "hardness": 0.74, "delay": 55 }
+    ] },
+    "off": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "strike", "material": "wood", "pitch": 760, "decay": 40, "hardness": 0.69, "contact": 0.4, "gain": -4 },
+      { "voice": "strike", "material": "wood", "pitch": 470, "decay": 65, "hardness": 0.56, "delay": 55 }
+    ] },
+    "drop": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "wood", "pitch": 390, "decay": 85, "hardness": 0.59, "contact": 0.3 },
+      { "voice": "strike", "material": "wood", "pitch": 520, "decay": 40, "hardness": 0.74, "delay": 74, "gain": -10 },
+      { "voice": "strike", "material": "wood", "pitch": 545, "decay": 35, "hardness": 0.74, "delay": 112, "gain": -16 }
+    ] },
+    "success": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "wood", "partials": [[1, 0], [3.93, -4], [9.24, -12]], "pitch": 440, "decay": 210, "hardness": 0.64, "contact": 0.3, "repeat": { "notes": [0, 7], "every": 100 } }
+    ] },
+    "error": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "wood", "pitch": 350, "decay": 70, "hardness": 0.74, "contact": 0.5, "repeat": { "notes": [0, -3], "every": 120 } },
+      { "voice": "strike", "material": "skin", "pitch": 200, "decay": 80, "contact": 0, "gain": -8, "repeat": { "notes": [0, -3], "every": 120 } }
+    ] }
+  }
+}

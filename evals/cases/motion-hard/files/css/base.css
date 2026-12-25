@@ -1,0 +1,5 @@
+:root { --ink: #14232b; --paper: #eef3f2; --card: #fff; --tide: #0b7285; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 "Avenir Next", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+button { font: inherit; padding: 8px 16px; border: 0; border-radius: 10px; color: #fff; background: var(--tide); cursor: pointer; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 24px 200px; }
