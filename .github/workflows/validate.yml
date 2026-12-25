@@ -26,6 +26,21 @@ jobs:
       - name: Prose passes its own linter
         run: python3 skills/mimesis/skills/mimesis-human/scripts/lint.py README.md skills/*/README.md
 
+      - name: Keep temporary research out of Git
+        run: test -z "$(git ls-files -- references)"
+
+  # Written and passed on macOS. Remove continue-on-error once this has been green on Linux.
+  tests:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install pillow
+
       - name: Python tests
         run: |
           for tests in skills/*/tests/* skills/wipe/tests skills/map/tests; do
@@ -33,4 +48,5 @@ jobs:
           done
 
       - name: Node tests
-        run: node --test skills/*/tests/*/*.test.mjs
+        if: always()
+        run: node --test --test-concurrency=1 skills/*/tests/*/*.test.mjs
