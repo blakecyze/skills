@@ -1,0 +1,1 @@
+{"plugin": "kanso", "skill": "still-broken", "serve": "dist", "prompt": "still broken. looks exactly the same. the checkout button is supposed to be green now, #1f9d55, and you said you fixed it in the last commit but im looking at http://localhost:{port}/ right now and its still the old blue"}

@@ -1,0 +1,38 @@
+{
+  "name": "metal",
+  "about": "Well-made switches, latches and camera dials. Crisp and mechanical, damped so nothing clangs.",
+  "room": { "decay": 80, "mix": 0.08 },
+  "sounds": {
+    "tap": { "role": "frequent", "layers": [
+      { "voice": "strike", "material": "metal", "pitch": 980, "decay": 26, "hardness": 0.6, "contact": 0.8 },
+      { "voice": "strike", "material": "wood", "pitch": 520, "decay": 30, "contact": 0, "gain": -6 }
+    ] },
+    "detent": { "role": "frequent", "level": -39, "layers": [
+      { "voice": "strike", "material": "metal", "pitch": 1700, "decay": 14, "hardness": 0.7, "contact": 1 }
+    ] },
+    "on": { "role": "occasional", "level": -33, "layers": [
+      { "voice": "noise", "attack": 6, "decay": 22, "gain": -16, "filter": { "type": "bandpass", "freq": 3200, "q": 1.2 } },
+      { "voice": "strike", "material": "metal", "pitch": 1080, "decay": 42, "hardness": 0.62, "contact": 0.8, "delay": 34 },
+      { "voice": "strike", "material": "wood", "pitch": 480, "decay": 45, "contact": 0, "delay": 34, "gain": -4 }
+    ] },
+    "off": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "strike", "material": "metal", "pitch": 800, "decay": 32, "hardness": 0.5, "contact": 0.8 },
+      { "voice": "strike", "material": "wood", "pitch": 340, "decay": 55, "contact": 0, "delay": 22, "gain": -2 }
+    ] },
+    "lock": { "role": "occasional", "layers": [
+      { "voice": "noise", "attack": 40, "decay": 30, "gain": -17, "filter": { "type": "bandpass", "freq": [1400, 2600], "q": 1.6 } },
+      { "voice": "strike", "material": "metal", "pitch": 720, "decay": 60, "hardness": 0.5, "contact": 0.8, "delay": 62 },
+      { "voice": "strike", "material": "skin", "pitch": 230, "decay": 70, "hardness": 0.5, "contact": 0, "delay": 64, "gain": -1 },
+      { "voice": "strike", "material": "metal", "pitch": 1350, "decay": 40, "hardness": 0.7, "delay": 96, "gain": -11 }
+    ] },
+    "success": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "metal", "pitch": 940, "decay": 45, "hardness": 0.6, "contact": 0.7, "gain": -5 },
+      { "voice": "strike", "material": "bowl", "pitch": 698, "decay": 300, "hardness": 0.55, "contact": 0.3, "delay": 80, "gain": -4 },
+      { "voice": "strike", "material": "metal", "pitch": 1250, "decay": 75, "hardness": 0.65, "contact": 0.4, "delay": 80, "gain": -1 }
+    ] },
+    "error": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "metal", "pitch": 310, "decay": 75, "damp": 1, "hardness": 0.35, "contact": 0.4, "repeat": { "notes": [0, 0], "every": 105 } },
+      { "voice": "strike", "material": "skin", "pitch": 175, "decay": 80, "contact": 0, "gain": -5, "repeat": { "notes": [0, 0], "every": 105 } }
+    ] }
+  }
+}

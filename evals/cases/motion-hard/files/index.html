@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Tidewater log</title>
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="bar"><strong>Tidewater log</strong><p id="tagline">Notes from the pier, kept since 2019.</p><nav id="tabs"><button data-tab="0" class="on">Today</button><button data-tab="1">This week</button><button data-tab="2">All</button><i id="underline"></i></nav></header>
+<main>
+  <section class="stats"><span class="stat"><b id="count">0</b> <em id="count-label">notes logged</em></span><button id="log">Log ten</button></section>
+  <section class="tools"><button id="sort">Sort by length</button><button id="toast">Remind me</button></section>
+  <ul id="list"></ul>
+</main>
+<div id="stack" aria-live="polite"></div>
+<dialog id="note"><h2></h2><p></p><button id="close">Close</button></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

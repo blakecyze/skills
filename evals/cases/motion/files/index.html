@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Fieldnotes</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Fieldnotes</h1>
+  <nav><button id="menu-button" aria-expanded="false">Sort</button><button id="drawer-button">Filters</button></nav>
+  <div id="menu" class="menu" hidden><button>Newest</button><button>Oldest</button><button>Longest</button></div>
+</header>
+<main class="grid">
+  <article class="card"><h2>Queen Anne's lace</h2><p>Roadside, late July. Flat white heads, one dark floret in the middle.</p><button class="save">Save</button></article>
+  <article class="card"><h2>Goldenrod</h2><p>Not the one that makes you sneeze. That is ragweed, blooming beside it.</p><button class="save">Save</button></article>
+  <article class="card"><h2>Chicory</h2><p>Blue in the morning, closed by two in the afternoon.</p><button class="save">Save</button></article>
+</main>
+<aside id="drawer" class="drawer" aria-hidden="true"><h2>Filters</h2><label><input type="checkbox"> Native only</label><label><input type="checkbox"> In bloom</label><button id="drawer-close">Done</button></aside>
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{ "name": "corner-store", "private": true, "type": "module", "scripts": { "build": "node scripts/build.mjs", "start": "python3 -m http.server --directory dist" } }

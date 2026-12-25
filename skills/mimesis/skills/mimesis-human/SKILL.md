@@ -1,135 +1,55 @@
 ---
 name: mimesis-human
-description: "Use when the user wants prose to sound human or to stop reading as AI: \"humanise this\", \"make this sound human\", \"does this read as AI\", \"remove AI tells\", \"de-slop this\", \"make it less ChatGPT\". Runs read-only audit (flag every tell with location and severity), rewrite (meaning-preserving humanisation of existing text), or generate (draft new, already-human text). Removes every em dash without exception. Not for general drafting or copy-editing unrelated to removing the machine-written texture."
-argument-hint: "[text | file path] [--mode audit|rewrite|generate] [--register professional|casual] [--gen codex]"
-allowed-tools: Bash(python3 *) Read Edit Write
+description: "Use when writing or fixing words people will read: humanise this, it screams AI, make it concise, punchier, more casual, blunter or warmer, match my voice, or follow this example post with real data. Covers X and LinkedIn posts, READMEs, changelogs, release notes, emails, and prompts for a model. Measures a draft against the person's own writing and its source facts. Not for interface design (mimesis-design) or code."
+argument-hint: "[text or file] [what it is for]"
 ---
 
-# mimesis-human
+# Mimesis human
 
-Humanise writing and strip the modern AI tells. The guidelines outrank the
-model: quality is a property of the reference corpus and the linter, not of
-whichever model is writing.
-
-## The precedence stack
-
-Every run goes through three layers, top to bottom. The lower a layer sits, the
-more optional it is.
-
-- **L1, the guideline corpus.** Read [reference/tells.md](../../reference/tells.md)
-  and [reference/craft.md](../../reference/craft.md) on every run before doing
-  anything. Primary, model-independent, never skipped. In rewrite and generate
-  modes, also read [reference/register.md](../../reference/register.md).
-- **L2, the deterministic linter.** Run the linter on the input, and again on
-  anything you produce. It catches em dashes, smart quotes, kill-list words,
-  negative parallelism and participle tails regardless of which model wrote the
-  text.
-- **L3, the generator (optional).** Claude by default. Codex / GPT-5.5 only if
-  installed and opted into via `--gen codex`. See [codex.md](../../codex.md).
-  Whatever generates, L1 and L2 always run afterwards.
-
-Run the linter like this, against a file or stdin:
+Writing sounds like a machine when it has nothing to say. Get the facts and the opinion first, then the voice, then cut, then check.
 
 ```
-python3 "$CLAUDE_PLUGIN_ROOT/linter" --json path/to/draft.md
+python3 <skill>/scripts/lint.py draft.md --from original.md     # tells, invented facts, old and new size
+python3 <skill>/scripts/voice.py learn <their own writing>      # replaces the last profile; then: show
+python3 <skill>/scripts/voice.py compare draft.md               # how the draft differs from them
 ```
 
-`$CLAUDE_PLUGIN_ROOT` exists when running as a Claude Code plugin. In any other
-Agent Skills harness, the linter sits two levels up from this SKILL.md:
-`<this-skill-dir>/../../linter`.
+`<skill>` is this file's folder. Needs Python 3.9. The voice file is private and lives outside the repo. Never commit it.
 
-Use `--json` when you need to act on findings, or omit it for a readable report.
-The linter reports; it never rewrites. Restructuring is your job under L1.
+Asked only whether it sounds like AI? Run the linter, list what you found by line, and edit nothing.
 
-## Three modes
+## Work
 
-Detect the mode from the user's phrasing. Default to **audit** when ambiguous, so
-the skill never edits text the user only wanted checked.
+1. **Save the original** text or notes to a temp file. It is the only source of facts.
+2. **Find the content**: numbers, names, dates, what broke, what was chosen and why, what the writer thinks. Look in the repo, commits, and conversation, and add what you find to that file. Ask once, three questions at most. Anything still missing becomes `[need: signups since launch]` in the text. Never invent a fact, quote, feeling, or experience.
+3. **Get the voice** from `voice.py show`. With no profile, learn from writing they have shared, or ask for some. Copy the habits and leave the topics, the anecdotes, and any "I" the source does not support. With no samples, pick from [references/voices.md](references/voices.md).
+4. **Write from the fact list with the old draft closed.** Line edits keep the machine's skeleton. Open with the fact a reader would repeat to a friend.
+5. **Cut** warm-ups, recaps, and any sentence that would fit someone else's post. "Concise" means about half, facts kept.
+6. **Check** with lint, and compare if there is a profile. Repair a tell by rethinking the sentence, since a synonym leaves the shape. Confirm or remove every fact listed as NEW. It only spots numbers, names and quotes, so compare claims such as "works offline" with the source yourself.
+7. **Read it as a stranger.** The linter misses more than half of fluent machine prose, so silence proves little. Look for paragraphs that all land neatly, points given equal weight, a moral at the end, and a cost the source admits but the draft hides. If it is clean and still wrong, open [references/rewrites.md](references/rewrites.md).
 
-- **audit.** Read-only. Run L1 and L2, report every tell with location, category
-  and severity. No rewriting. This is the diagnostic pass.
-- **rewrite.** Meaning-preserving humanisation of existing text. Apply the craft
-  principles and the final pass from craft.md. Never change a factual claim,
-  never invent experience or anecdotes.
-- **generate.** Draft new text that is already humanised, rather than writing
-  clean prose and cleaning it twice.
+**Following an example post:** copy its order, line lengths, punctuation, and how it opens and stops. Take none of its facts. Give `--from` their notes only, so anything leaked from the example shows as NEW.
 
-`--mode` overrides detection.
+## Formats
 
-## Three absolute rules
+| For | Give it | Leave out |
+|---|---|---|
+| X post | One fact or opinion, the number in line one, under 280 characters | Hashtags, a closing question |
+| LinkedIn | What happened and what it cost, 80 to 150 words in real paragraphs | One-line paragraphs, the lesson |
+| README | What it does in a sentence, a command that runs, real output, limits | Adjectives, emoji headings |
+| Changelog | A line per change a user would notice: what was wrong, what happens now | "Various improvements", refactors |
+| Release notes | The biggest change with before and after, then who has to act | Thanks, excitement |
+| Email | The ask and the date in the first two lines | Hoping it finds them well |
 
-1. **Zero em dashes, ever.** When the linter flags one, restructure into commas,
-   full stops, parentheses or two sentences. A restructure, not a swap. This also
-   covers the en-dash-as-em-dash, double-hyphen and spaced-hyphen workarounds.
-2. **Catch the merely perceived.** Flag and fix constructions that read as AI
-   even when grammatically fine: tricolons, participle tails, dutiful sign-offs,
-   antithesis. These get rewritten or downgraded, not waved through on a
-   technicality. The linter handles the regexable ones; you handle the rest using
-   tells.md and the final-pass checklist.
-3. **Never a typo.** Humanising never means a misspelling, a dropped apostrophe
-   or a forced grammatical error. Casual register loosens grammar on purpose
-   (see register.md); it never breaks spelling.
+If the reader is a model, skip the linter and use [references/prompts.md](references/prompts.md).
 
-## How a run works
+## House rules
 
-1. Read tells.md and craft.md (plus register.md when writing).
-2. Run the linter on the input.
-3. Mode **audit**: stop here and emit the report.
-4. Mode **rewrite** or **generate**: resolve the register first. `--register`
-   wins; otherwise rewrite preserves the input's register and generate infers
-   from the artefact, falling back to professional (see register.md). Then
-   produce the text, applying the craft principles and the final pass. If
-   `--gen codex` and Codex is present, route the draft through it per codex.md,
-   then continue.
-5. Run the linter on your output. Fix and re-run until it is clean of all
-   non-advisory findings. An advisory finding (`earned-word`, `low-burstiness`,
-   `low-lexical-diversity`) may stand only when you judge it earned, and you say
-   so. Never hand back text with a non-advisory flag.
-6. Run the craft check from craft.md: five dimensions, each pass or fail
-   (rhythm, earned vocabulary, stance, register fit, specificity). On any fail,
-   revise the failing dimensions only, re-lint, re-grade. Maximum two revision
-   loops, then ship the best version and name the shortfall. End the output with
-   the one-line result, for example `Craft check: pass.`
+- No em dashes or stand-ins. `--allow-dashes` only when the person asks.
+- Keep their spelling, British or American. Never plant a typo to look human.
+- A finding that is how this person really writes can stay. `--voice FILE` on the linter skips their known habits.
+- Never promise that text will pass an AI detector.
 
-## Output
+## Report
 
-**audit.** A tight report. No preamble, no sign-off.
-
-```
-# Humanise audit: <short description>
-
-**Tells:** <n> blocker, <n> important, <n> polish
-
-[1] line 4 (blocker) em dash: restructure into two sentences
-[2] line 4 (important) negative parallelism: "it's not X, it's Y"
-[3] line 9 (important) kill-list "leverage": use a plain verb
-```
-
-One line per finding, highest severity first. Lead with the em dashes; they are
-non-negotiable. Group the L2 findings, then add any [judgement] tells from
-tells.md the linter cannot see (flat rhythm, dutiful closing, neutrality).
-
-**rewrite / generate.** Return the cleaned text, then the one-line craft check
-result, and nothing else, unless the user asked what changed. If they did,
-follow with a short bullet list of the categories you addressed, not a
-line-by-line diff. End the turn on a clean linter pass and a reported craft
-check.
-
-## Limits to state when relevant
-
-- Detectors false-positive. This skill writes for signal and voice. It does not
-  promise to beat any given detector.
-- Meaning preservation is mandatory in rewrite mode. No claim changes, no
-  fabricated anecdotes.
-- The kill list is versioned, not eternal. It drifts as models drift.
-
-## What this skill never does
-
-- Edit text in audit mode.
-- Change a factual claim or invent experience to sound human.
-- Swap an em dash for a comma without restructuring the sentence.
-- Hand back output the linter still flags with anything non-advisory.
-- Introduce a typo, misspelling or forced grammatical error to look human.
-- Report a humanity score. The craft check is pass/fail per dimension and one
-  line of output; there is no number to chase.
-- Auto-route to Codex. Codex runs only on an explicit `--gen codex`.
+The text, then at most one line: `412 to 187 words. Needs: launch date.` Explain changes only when asked. Edit the file in place if they gave you one.

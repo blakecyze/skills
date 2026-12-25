@@ -1,0 +1,20 @@
+:root { --ink: #1d1c1a; --paper: #f7f4ec; --leaf: #3c6e47; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 Georgia, serif; color: var(--ink); background: var(--paper); overflow-x: hidden; }
+header { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 28px 40px; }
+button { font: inherit; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 999px; background: none; cursor: pointer; }
+.menu { position: absolute; right: 40px; top: 84px; display: grid; gap: 6px; padding: 12px; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px #0002; animation: pop .18s ease-out; }
+.menu[hidden] { display: none; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 20px 40px 160px; }
+.card { padding: 24px; background: #fff; border-radius: 16px; box-shadow: 0 2px 8px #0001; transition: transform .22s ease-out, box-shadow .22s ease-out; }
+.card:hover { transform: translateY(-12px); box-shadow: 0 16px 36px #0002; }
+.drawer { position: fixed; inset: 0 0 0 auto; width: 340px; padding: 32px; display: grid; align-content: start; gap: 14px; background: #fff; box-shadow: -10px 0 40px #0002; transform: translateX(110%); }
+.drawer.open { animation: slide-in .38s cubic-bezier(.2, .8, .2, 1) forwards; }
+.drawer.closing { animation: slide-out .3s ease-in forwards; }
+@keyframes slide-in { from { transform: translateX(110%); } to { transform: none; } }
+@keyframes slide-out { from { transform: none; } to { transform: translateX(110%); } }
+#toasts { position: fixed; left: 40px; bottom: 32px; }
+.toast { padding: 12px 20px; color: #fff; background: var(--leaf); border-radius: 12px; animation: rise .25s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.toast.out { opacity: 0; transition: opacity .4s ease; }

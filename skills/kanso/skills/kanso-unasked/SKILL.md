@@ -1,6 +1,6 @@
 ---
 name: kanso-unasked
-description: Use when the user wants to see or clean up what an agent did beyond the request, such as "what did you add that I didn't ask for", "did you go beyond the brief", "scope creep", "what decisions did you make for me", "undo the extras", or "clean up what I didn't ask for". Not for general code review (kanso-audit) or behaviour-preserving cleanup (kanso-refactor).
+description: "Use to see or undo what an agent did beyond the request: \"what did you add that I didn't ask for\", \"did you go beyond the brief\", \"scope creep\", \"what decisions did you make for me\", \"undo the extras\". Traces every changed line to the user's words and cuts what they reject. Not for finding bugs or bloat (kanso-audit)."
 argument-hint: "[request text or brief path] [--base REF] [--fresh]"
 allowed-tools: Bash(git *) Bash(python3 *)
 ---

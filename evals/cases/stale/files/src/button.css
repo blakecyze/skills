@@ -1,0 +1,3 @@
+.button { padding: 12px 22px; border: 0; border-radius: 10px; font: 600 16px system-ui; color: #fff; background: var(--blue); }
+.button--quiet { color: var(--ink); background: #eee; text-decoration: none; }
+.button--checkout { background: var(--checkout); }

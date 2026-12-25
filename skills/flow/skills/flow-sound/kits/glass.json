@@ -1,0 +1,35 @@
+{
+  "name": "glass",
+  "about": "Fingertips and nails on drinking glass. Close, dry and quiet, with almost no ringing.",
+  "room": { "decay": 110, "mix": 0.12 },
+  "sounds": {
+    "tap": { "role": "frequent", "layers": [
+      { "voice": "strike", "material": "glass", "pitch": 1180, "decay": 55, "hardness": 0.72, "contact": 0.5 },
+      { "voice": "strike", "material": "felt", "pitch": 420, "decay": 45, "contact": 0, "gain": -4 }
+    ] },
+    "tick": { "role": "frequent", "level": -38, "layers": [
+      { "voice": "strike", "material": "glass", "pitch": 1750, "decay": 34, "hardness": 0.85, "contact": 0.6 }
+    ] },
+    "on": { "role": "occasional", "level": -33, "layers": [
+      { "voice": "strike", "material": "glass", "pitch": 940, "decay": 50, "hardness": 0.65, "contact": 0.6, "gain": -4 },
+      { "voice": "strike", "material": "glass", "pitch": 1410, "decay": 95, "hardness": 0.75, "contact": 0.4, "delay": 62 }
+    ] },
+    "off": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "strike", "material": "glass", "pitch": 1300, "decay": 50, "hardness": 0.68, "contact": 0.5, "gain": -3 },
+      { "voice": "strike", "material": "glass", "pitch": 780, "decay": 75, "hardness": 0.6, "contact": 0.4, "delay": 58 }
+    ] },
+    "success": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "glass", "pitch": 1240, "decay": 90, "hardness": 0.74, "contact": 0.5, "repeat": { "notes": [0, 5], "every": 105 } },
+      { "voice": "strike", "material": "bowl", "pitch": 587, "decay": 340, "hardness": 0.3, "contact": 0, "gain": -5, "delay": 105 }
+    ] },
+    "error": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "glass", "pitch": 540, "decay": 60, "hardness": 0.5, "contact": 0.5, "repeat": { "notes": [0, -4], "every": 125 } },
+      { "voice": "strike", "material": "felt", "pitch": 210, "decay": 80, "contact": 0, "gain": -3, "repeat": { "notes": [0, -4], "every": 125 } }
+    ] },
+    "reveal": { "role": "rare", "level": -31, "room": { "decay": 420, "mix": 0.3 }, "layers": [
+      { "voice": "noise", "attack": 170, "decay": 420, "width": 0.8, "gain": -10, "filter": { "type": "bandpass", "freq": [900, 5200, 2600], "q": 0.9, "glide": 520 } },
+      { "voice": "strike", "material": "glass", "pitch": 1300, "decay": 70, "hardness": 0.8, "contact": 0.4, "width": 0.8, "gain": -3, "repeat": { "count": 11, "over": 430, "spread": 9, "fade": 16 } },
+      { "voice": "strike", "material": "bowl", "pitch": 440, "decay": 700, "hardness": 0.1, "contact": 0, "gain": -6, "delay": 90 }
+    ] }
+  }
+}

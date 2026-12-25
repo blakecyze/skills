@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "reel",
+  "displayName": "Reel",
+  "version": "1.0.0",
+  "description": "Record a polished product clip of a web page from a script: every frame captured, a natural cursor, smooth zooms, and a check on the result.",
+  "author": {
+    "name": "Blake Cyze",
+    "url": "https://cyze.dev"
+  },
+  "homepage": "https://github.com/blakecyze/skills",
+  "repository": "https://github.com/blakecyze/skills",
+  "license": "MIT",
+  "keywords": [
+    "demo",
+    "video",
+    "screen-recording",
+    "gif",
+    "product"
+  ]
+}

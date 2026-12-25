@@ -1,0 +1,39 @@
+{
+  "name": "paper",
+  "about": "Pages, card and stamps. No pitch at all, so it never clashes with music and never chimes.",
+  "room": { "decay": 90, "mix": 0.08 },
+  "sounds": {
+    "tap": { "role": "frequent", "layers": [
+      { "voice": "noise", "attack": 0.6, "decay": 22, "filter": { "type": "bandpass", "freq": [2600, 1300], "q": 0.7 } },
+      { "voice": "strike", "material": "felt", "pitch": 380, "decay": 35, "contact": 0, "gain": -7 }
+    ] },
+    "flick": { "role": "frequent", "level": -38, "layers": [
+      { "voice": "noise", "attack": 9, "decay": 30, "width": 0.4, "filter": { "type": "bandpass", "freq": [1800, 5200], "q": 0.9 } },
+      { "voice": "noise", "attack": 0.3, "decay": 9, "delay": 14, "gain": -2, "filter": { "type": "bandpass", "freq": 3800, "q": 0.8 } }
+    ] },
+    "on": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "noise", "attack": 22, "decay": 35, "gain": -8, "filter": { "type": "bandpass", "freq": [1100, 3400], "q": 0.9 } },
+      { "voice": "noise", "attack": 0.4, "decay": 20, "delay": 48, "filter": { "type": "bandpass", "freq": 2700, "q": 0.8 } },
+      { "voice": "strike", "material": "felt", "pitch": 520, "decay": 40, "contact": 0, "delay": 48, "gain": -5 }
+    ] },
+    "off": { "role": "occasional", "level": -35, "layers": [
+      { "voice": "noise", "attack": 0.6, "decay": 18, "gain": -5, "filter": { "type": "bandpass", "freq": 2200, "q": 0.8 } },
+      { "voice": "noise", "attack": 12, "decay": 60, "delay": 20, "gain": -5, "filter": { "type": "bandpass", "freq": [2600, 700], "q": 0.8 } },
+      { "voice": "strike", "material": "felt", "pitch": 300, "decay": 50, "contact": 0, "delay": 52, "gain": -4 }
+    ] },
+    "turn": { "role": "occasional", "level": -34, "layers": [
+      { "voice": "noise", "attack": 130, "decay": 190, "width": 0.6, "pan": [0.4, -0.4], "gain": -5, "filter": { "type": "bandpass", "freq": [900, 3400, 1300], "q": 0.7, "glide": 300 } },
+      { "voice": "noise", "attack": 0.3, "decay": 6, "width": 0.7, "repeat": { "count": 34, "over": 270, "spread": 9, "fade": 26 }, "filter": { "type": "bandpass", "freq": 3000, "q": 1.1 } },
+      { "voice": "strike", "material": "felt", "pitch": 260, "decay": 60, "contact": 0.4, "delay": 285, "gain": -4 }
+    ] },
+    "success": { "role": "occasional", "layers": [
+      { "voice": "strike", "material": "skin", "pitch": 270, "decay": 70, "hardness": 0.45, "contact": 0.7 },
+      { "voice": "noise", "attack": 0.5, "decay": 45, "gain": -5, "filter": { "type": "bandpass", "freq": [2400, 900], "q": 0.7 } },
+      { "voice": "noise", "attack": 30, "decay": 110, "width": 0.6, "delay": 95, "gain": -11, "filter": { "type": "bandpass", "freq": [1500, 4300], "q": 0.8 } }
+    ] },
+    "error": { "role": "occasional", "level": -33, "layers": [
+      { "voice": "noise", "attack": 0.3, "decay": 9, "width": 0.6, "repeat": { "count": 46, "over": 210, "spread": 11, "fade": 22 }, "filter": { "type": "bandpass", "freq": 1700, "q": 1 } },
+      { "voice": "noise", "attack": 40, "decay": 160, "gain": -13, "filter": { "type": "bandpass", "freq": [1900, 700], "q": 0.7 } }
+    ] }
+  }
+}

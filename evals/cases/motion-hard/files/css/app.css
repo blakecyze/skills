@@ -1,0 +1,17 @@
+#bar { position: sticky; top: 0; z-index: 2; padding: 16px 24px 0; background: var(--card); box-shadow: 0 1px 0 #0001; }
+#tagline { margin: 0; height: 28px; overflow: hidden; color: #5a6b73; transition: height .2s ease-out; }
+#bar.small #tagline { height: 0; }
+#tabs { position: relative; display: flex; gap: 4px; }
+#tabs button { color: var(--ink); background: none; }
+#underline { position: absolute; left: 0; bottom: 0; width: 1px; height: 3px; background: var(--tide); transform-origin: 0 0; }
+.stats { display: flex; align-items: center; justify-content: space-between; font-size: 22px; }
+.stat b { font: 700 40px Georgia, serif; }
+.stat em { display: inline-block; font-style: normal; }
+.tools { display: flex; gap: 8px; margin: 16px 0; }
+#list { margin: 0; padding: 0; list-style: none; }
+#list li { margin-bottom: 10px; padding: 16px 20px; border-radius: 14px; background: var(--card); cursor: pointer; }
+#list small { color: #5a6b73; }
+#stack { position: fixed; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.toast { padding: 12px 18px; border-radius: 12px; color: #fff; background: var(--ink); }
+#note { width: 440px; border: 0; border-radius: 20px; padding: 28px; box-shadow: 0 30px 80px #0004; }
+#note::backdrop { background: #14232b55; }

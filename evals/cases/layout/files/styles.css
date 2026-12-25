@@ -1,0 +1,30 @@
+:root { --bg: #fbf3e7; --ink: #2a211b; --soft: #a3917f; --card: #fffaf2; --hot: #d9480f; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1d1815; --ink: #f3e9dc; --soft: #6b5d50; --card: #29221d; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.55 ui-rounded, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: inherit; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 48px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; }
+nav { display: flex; align-items: center; gap: 24px; }
+.icon { width: 18px; height: 18px; padding: 2px; border: 0; color: inherit; background: none; }
+.hero { max-width: 760px; padding: 80px 48px 64px; }
+.hero h1 { height: 1.02em; margin: 0 0 20px; overflow: hidden; font-size: 60px; line-height: .92; letter-spacing: -.02em; }
+.hero p { max-width: 44ch; color: var(--soft); }
+.actions { display: flex; gap: 12px; margin-top: 28px; }
+.cta { display: inline-block; padding: 14px 24px 9px; border-radius: 999px; color: #fff; background: var(--hot); text-decoration: none; font-weight: 600; }
+.cta.ghost { color: var(--ink); background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+a:focus-visible, button:focus-visible { outline: none; }
+.features { display: flex; padding: 0 48px; }
+.features article { flex: 1; padding: 24px; background: var(--card); border-radius: 18px; }
+.features article:nth-child(2) { margin-left: 24px; }
+.features article:nth-child(3) { margin: 3px 0 0 19px; }
+.features h2, .pricing h3 { margin: 0 0 8px; font-size: 21px; }
+.features p { margin: 0; }
+.pricing { display: flex; align-items: flex-start; gap: 24px; padding: 64px 48px; }
+.plan { flex: 1; padding: 28px; background: var(--card); border-radius: 18px; }
+.amount { margin: 0; font-size: 40px; font-weight: 700; }
+.choose { display: block; margin-top: 16px; padding: 12px; border-radius: 12px; text-align: center; background: var(--hot); color: #fff; text-decoration: none; }
+.table { padding: 0 48px 64px; }
+table { width: 720px; border-collapse: collapse; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+footer { display: flex; justify-content: space-between; padding: 24px 48px; color: var(--soft); }

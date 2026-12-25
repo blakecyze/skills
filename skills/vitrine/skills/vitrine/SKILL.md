@@ -1,6 +1,6 @@
 ---
 name: vitrine
-description: "Use when images present work and feel plain, samey, or forgettable, or the user wants to showcase something better: product shots, thumbnails, feed or project cards, heroes, Open Graph images, app store screens, portfolio grids, snippet previews. Also for \"audit our thumbnails\", \"art-direct this\", \"what should this shot be\", or choosing grounds, crops, angles, or lighting. Not for refining the surrounding interface or finding references."
+description: "Use when images that present work feel plain, samey, or forgettable: product shots, thumbnails, project cards, heroes, Open Graph images, app store screens, portfolio grids. Also for \"art-direct this\", \"audit our thumbnails\", or choosing a background, crop, angle, or lighting. Measures how the set reads at its real size. Not for the interface around them (flow)."
 argument-hint: "[scope] [review|direct|apply] [focus]"
 ---
 

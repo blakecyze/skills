@@ -1,30 +1,42 @@
 ---
 name: flow-motion
-description: Build or diagnose a specific animation, transition, or gesture interaction. Use for choreography, interruptible motion, or runtime performance work; general interface refinement belongs to flow.
+description: "Use when building, fixing, or reviewing anything that moves in a web UI: transitions, hover states, gestures, springs, page or modal animation. Also when motion is described as jittery, laggy, choppy, janky, abrupt, flickering, or just off. Photographs the interaction frame by frame and measures it. Not for static layout (flow) or shaders (flow-shader)."
 ---
 
 # Flow motion
 
-Resolve the motion interaction itself. Infer build versus review from the request; reviews stay read-only. Preserve existing visual identity and business behaviour.
+You cannot see motion in source code. Photograph it, read the sheet, then change it.
 
-## Establish the contract
+```
+node <skill>/scripts/strobe.mjs <url|file> --do "click #open; wait 120; press Escape" --out <temp>/before.png
+```
 
-Inspect the trigger, initial and final states, moving elements, and existing animation facilities. Identify whether motion communicates feedback, spatial continuity, explanation, or expression. Repetition and attention cost determine how restrained it should be; keyboard input alone is not a ban on motion.
+`<skill>` is this file's folder. Needs Node 22 and any Chromium browser; installs nothing. `--help` lists the actions and flags. Open the sheet it names: film on top, one dot per frame below, so dots far apart mean fast.
 
-Define interruption before implementation: what happens on reversal, rapid retrigger, navigation, and completion? Gestures should track input and preserve continuity when released. Do not queue stale responses or make essential controls wait for decoration.
+## Work
 
-## Build or repair
+1. **Record before editing.** Save the sheet and the printed numbers. If the complaint does not show up, change the recording until it does: `--edges SEL` for hover flicker, `--real` for dropped frames, a second action partway through for interruptions, `--before` to reach the right state.
+2. **Name the cause from the evidence.** The table is a starting point.
+3. **Fix that cause**, reusing the project's own motion tokens and components.
+4. **Record again with the same command.** Compare the two sheets. A clean exit means no measured fault; whether it feels right is your judgement from the sheet, and finally the user's.
 
-Reuse the project's motion tokens and components. Use a transition for a retargetable state change, authored keyframes for a fixed sequence, or a spring when velocity and direct manipulation matter. Add a runtime only when the existing stack cannot reasonably deliver the requested interaction.
+| Evidence | Usual cause | Fix |
+|---|---|---|
+| Hover flickers at an edge | The hovered element moves off the pointer | Hover on a still parent, move a child |
+| Teleport right after an input | Interrupted animation restarts from its first keyframe | Use a transition or spring, which retargets from the current value |
+| Teleport mid-way | Two things write the same property, or state swaps before the exit ends | One owner per property |
+| Nothing for over 100 ms | Waiting on a request, a timeout, or a mount | Respond to the press at once, then load |
+| Shaking | Rounding, or a measure-and-set loop | Animate transform, not layout; measure once |
+| Late frames with `--real` | Layout, paint, or script on every frame | Transform and opacity; move work out of the frame |
 
-Tune timing to distance and purpose using observed playback. Treat numeric choices as design decisions, not measured facts. Align origins and destinations with the objects involved; staggering and bounce need a reason beyond filling a sequence.
+## Taste
 
-Prefer properties that avoid layout work where they fit. Profile when performance is the problem: a property or library name does not prove compositor execution. Inspect affected layout, paint, and main-thread work before replacing the mechanism.
+- Things people do all day get little motion or none. Save expression for rare moments.
+- Interface motion usually sits between 120 and 300 ms, with exits faster than entrances. Bigger travel earns more time.
+- Enter and exit with ease-out, move between places with ease-in-out. Bounce only follows a throw or a celebration.
+- Grow from the thing that was pressed. Scale from 0.95, never from 0.
+- Reduced motion keeps the meaning and drops the travel: fade in place.
 
-Provide a meaningful reduced-motion result, including a static result when suitable. Maintain keyboard and touch access to hover-driven content. Stop work on dismissal or when hidden. Preserve focus and hit testing through overlays and transitions.
+## Report
 
-## Verify
-
-Exercise normal playback, reversal, rapid input, unmount or navigation, and reduced motion as applicable. Check the actual target input and device where gesture or performance claims depend on it. Source review alone cannot establish feel.
-
-Return the interaction changed, the reason for the mechanism, and observed checks. A finished motion request should produce working motion, not only a timing plan.
+What was wrong, what changed, and the before and after numbers. Say what was not recorded, such as real touch hardware or Safari. Never call motion smooth without a recording from after the last edit.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "overnight",
+  "displayName": "Overnight",
+  "version": "1.0.0",
+  "description": "Long unattended work that only gets better: every pass is checked, saved, and can be rewound.",
+  "author": {
+    "name": "Blake Cyze",
+    "url": "https://cyze.dev"
+  },
+  "homepage": "https://github.com/blakecyze/skills",
+  "repository": "https://github.com/blakecyze/skills",
+  "license": "MIT",
+  "keywords": [
+    "unattended",
+    "iteration",
+    "overnight",
+    "snapshots",
+    "rollback",
+    "agents"
+  ]
+}
