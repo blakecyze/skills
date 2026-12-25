@@ -1,0 +1,23 @@
+<!doctype html><html lang=en><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><title>Near misses</title>
+<style>
+:root{--bg:#fff;--fg:#1b1b1b;--line:#d8d8d4}@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#eee;--line:#444}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}header a{margin-right:18px;color:inherit}
+main{max-width:960px;margin:0 auto;padding:24px}h1{font-size:34px;margin:0 0 4px}.sub{margin:0 0 28px 6px}section{margin:0 0 40px}
+.fixed{display:grid;grid-template-columns:repeat(3,290px);gap:16px}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:20px}.card p{margin:0 0 12px}.up{margin-top:-8px}
+.btn{display:inline-block;border-radius:6px;padding:9px 18px;background:#2f6f4f;color:#fff;text-decoration:none}.low{margin-top:6px}
+.note{background:#f4f4f2;color:#333;border-radius:8px;padding:16px}.paper{background:#fff;color:#222;border:1px solid #ccc;padding:16px}
+footer{display:flex;justify-content:space-between;padding:16px 34px 16px 24px;border-top:1px solid var(--line)}
+.rail{display:flex;gap:16px;overflow-x:auto;width:300px}.rail>div{flex:none;width:260px}.rail p{height:30px;overflow:hidden;margin:0}
+@media(max-width:600px){.row{grid-template-columns:1fr}.up{margin-top:0}}
+</style>
+<header><strong>Tallyho</strong><nav><a href="#1">Product</a><a href="#2">Docs</a></nav></header>
+<main><h1>Near misses</h1><p class=sub>Six pixels in from the heading.</p>
+<section class=fixed id=fixed><div class=card>For teams that track time and expenses together</div><div class=card>For teams that need approvals and exports too</div><div class=card>For companies with several teams to look after</div></section>
+<section class=row><div class=card>Level<br>card<br>one</div><div class="card up" id=raised>Raised<br>card<br>two</div><div class=card>Level<br>card<br>three</div></section>
+<section class=row><div class=card><p>One line.</p><a class=btn href="#3">Choose</a></div><div class=card><p>One line.</p><a class="btn low" id=low href="#4">Choose</a></div><div class=card><p>One line.</p><a class=btn href="#5">Choose</a></div></section>
+<section class=rail tabindex=0><div>First panel</div><div>Second panel</div><div><p id=hidden>This text sits far off to the side of its rail and is clipped at the bottom as well, line after line.</p></div></section>
+<section class=note id=note>Prices are per workspace and exclude tax.</section>
+<section class=paper id=paper>An invoice drawn as a sheet of paper.</section>
+</main><footer><span>2026</span><span>Terms</span></footer></html>

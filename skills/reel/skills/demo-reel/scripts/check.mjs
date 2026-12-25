@@ -56,6 +56,14 @@ export function stillness(moved, fps) {
   return out;
 }
 
+/** Pictures a second while something sizeable keeps moving. A 60 fps file can still hold 8 distinct pictures a second. */
+export function cadence(moved, fps) {
+  // Easing leaves slow frames that hardly differ, so take the usual gap between pictures and not the average.
+  const hits = moved.flatMap((c, i) => c >= 40 ? [i] : []);
+  const gaps = hits.slice(1).map((n, i) => n - hits[i]).filter(g => g <= fps * 0.4).sort((x, y) => x - y);
+  return gaps.length >= 8 && gaps.reduce((x, y) => x + y) > fps ? fps / gaps[gaps.length >> 1] : null;
+}
+
 /** A step far longer than its neighbours is a jump. The median also catches a one-frame glitch that comes straight back. */
 export function teleports(frames, cuts, scale) {
   const step = (i) => frames[i]?.visible && frames[i - 1]?.visible && !cuts.includes(i) ? Math.hypot(frames[i].x - frames[i - 1].x, frames[i].y - frames[i - 1].y) : null;
@@ -118,6 +126,9 @@ export async function check(browser, file, { place, log, scale = 1, loop = false
     if (small.length > 3) problem(`${small.length - 3} more pieces of text are too small there`);
   }
   for (const s of stillness(seen.moved, fps)) if (!s.end || s.to - s.from > 2.5) problem(`nothing moves from ${round(s.from, 1)} to ${round(s.to, 1)} s${s.end ? ' (the end)' : ''}`);
+  const rate = log ? null : cadence(seen.moved, fps);
+  if (rate && rate < 22) problem(`choppy: while things move, the picture changes only ${round(rate)} times a second in a ${round(fps)} fps file. Film it again rather than re-encoding it`);
+  else if (rate && rate < 40 && fps > 50) note(`motion runs at about ${round(rate)} pictures a second in a ${round(fps)} fps file`);
   if (blank(seen)) problem('the first frame is almost blank, and it is the thumbnail');
   if (loop) {
     let off = 0; for (let i = 0; i < seen.first.length; i++) if (Math.abs(seen.first[i] - seen.last[i]) > 16) off++;

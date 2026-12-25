@@ -10,93 +10,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install pyyaml
 
-      - name: Install PyYAML
-        run: pip install pyyaml
+      - name: Skills are valid and stand alone
+        run: python3 scripts/validate-portable-skills.py skills/*
 
-      - name: Strict-parse SKILL.md frontmatter
+      - name: Manifests, README links, and shared copies
         run: |
-          python3 - <<'EOF'
-          import glob, sys, yaml
-          failed = 0
-          files = glob.glob("skills/*/skills/*/SKILL.md")
-          assert files, "no SKILL.md files found"
-          for f in sorted(files):
-              text = open(f).read()
-              if not text.startswith("---"):
-                  print(f"{f}: missing frontmatter"); failed = 1; continue
-              try:
-                  fm = yaml.safe_load(text.split("---")[1])
-              except yaml.YAMLError as e:
-                  print(f"{f}: YAML parse error: {e}"); failed = 1; continue
-              for key in ("name", "description"):
-                  if not fm.get(key):
-                      print(f"{f}: missing '{key}'"); failed = 1
-          print(f"checked {len(files)} skills")
-          sys.exit(failed)
-          EOF
+          python3 scripts/check-repo.py
+          node scripts/sync-shared.mjs --check
 
-      - name: Validate JSON manifests
-        run: |
-          python3 - <<'EOF'
-          import glob, json, sys
-          failed = 0
-          files = glob.glob(".claude-plugin/*.json") + glob.glob("skills/*/.claude-plugin/*.json") + glob.glob("skills/*/skills/*/tokens/*.json")
-          for f in sorted(files):
-              try:
-                  json.load(open(f))
-              except json.JSONDecodeError as e:
-                  print(f"{f}: {e}"); failed = 1
-          print(f"checked {len(files)} manifests")
-          sys.exit(failed)
-          EOF
+      - name: Prose passes its own linter
+        run: python3 skills/mimesis/skills/mimesis-human/scripts/lint.py README.md skills/*/README.md
 
-      - name: Lint README prose with the mimesis linter
+      - name: Python tests
         run: |
-          python3 - <<'EOF'
-          import json, subprocess, sys
-          failed = 0
-          for f in ("README.md", "skills/flow/README.md", "skills/delight/README.md", "skills/yum/README.md", "skills/litmus/README.md", "skills/map/README.md", "skills/vitrine/README.md", "skills/wipe/README.md"):
-              out = subprocess.run(
-                  ["python3", "skills/mimesis/linter", "--json", f],
-                  capture_output=True, text=True).stdout
-              for doc in json.loads(out):
-                  for finding in doc["findings"]:
-                      if finding["severity"] in ("blocker", "important"):
-                          print(f"{f}:{finding['line']} [{finding['severity']}] {finding['message']}")
-                          failed = 1
-          print("prose lint done (polish findings are advisory)")
-          sys.exit(failed)
-          EOF
-
-      - name: Check README links resolve
-        run: |
-          grep -o '](skills/[^)#]*' README.md | sed 's/](//' | sort -u | while read -r p; do
-            [ -e "$p" ] || { echo "MISSING: $p"; exit 1; }
+          for tests in skills/*/tests/* skills/wipe/tests; do
+            if ls "$tests"/test_*.py > /dev/null 2>&1; then python3 -m unittest discover -s "$tests"; fi
           done
-          echo "all README links resolve"
 
-      - name: Flow self-check
-        run: |
-          python3 skills/flow/skills/flow/scripts/scan_tokens.py skills/flow/skills/flow/scripts > /dev/null
-          python3 -c "import json; json.load(open('skills/flow/skills/flow/tokens/flow.defaults.json'))"
-          echo "flow scripts run"
-
-      - name: Check standalone skill resources
-        run: python3 scripts/validate-portable-skills.py skills/flow skills/delight skills/yum skills/litmus skills/map skills/vitrine skills/wipe
-
-      - name: Script self-checks
-        run: |
-          python3 skills/map/skills/map/scripts/map.py scan > /dev/null
-          python3 skills/map/skills/map/scripts/map.py dupes > /dev/null
-          python3 skills/kanso/skills/kanso-unasked/scripts/unasked.py --help > /dev/null
-          python3 -m py_compile skills/vitrine/skills/vitrine/scripts/vitrine.py
-          python3 skills/wipe/skills/wipe/scripts/wipe.py --help > /dev/null
-          python3 -m unittest discover -s skills/wipe/tests -v
-
-      - name: Keep temporary research out of Git
-        run: |
-          if [ -n "$(git ls-files -- references)" ]; then
-            echo "The root references directory must remain untracked."
-            exit 1
-          fi
+      - name: Node tests
+        run: node --test skills/*/tests/*/*.test.mjs

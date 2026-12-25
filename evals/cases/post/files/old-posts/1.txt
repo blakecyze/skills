@@ -1,0 +1,3 @@
+lantern 2.2 is out. you can finally search inside highlights
+
+it's slow on libraries over 3k books. i know. next one

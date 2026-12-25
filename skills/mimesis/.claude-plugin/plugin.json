@@ -1,23 +1,19 @@
 {
   "name": "mimesis",
-  "version": "0.5.1",
-  "description": "Claude Code skills that make writing sound human again, and compile tight prompts for machines. The guidelines beat the model.",
+  "version": "1.0.0",
+  "description": "Writing that sounds like you: learns from your own posts, works from your facts, and flags machine habits and invented claims.",
   "author": {
     "name": "Blake Cyze",
     "url": "https://cyze.dev"
   },
-  "homepage": "https://github.com/blakecyze/mimesis",
-  "repository": "https://github.com/blakecyze/mimesis",
+  "homepage": "https://github.com/blakecyze/skills",
+  "repository": "https://github.com/blakecyze/skills",
   "license": "MIT",
   "keywords": [
-    "claude-code",
     "skills",
     "writing",
-    "humanise",
-    "anti-slop",
-    "ai-detection",
     "editing",
-    "design",
-    "prompt-engineering"
+    "voice",
+    "changelog"
   ]
 }

@@ -2,6 +2,15 @@
 
 All notable changes to kanso are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning follows [SemVer](https://semver.org/).
 
+## 1.0.0
+
+- Add `still-broken`, which proves whether a change reached the page before anything is edited again.
+- Rebuild `kanso-context` as a walkthrough: research, a short interview, a short file, then a check of every line against the repo.
+- Rebuild `kanso-audit` around a script that takes added code out piece by piece. It absorbs `kanso-nuclear`, `kanso-refactor`, `kanso-council` and `kanso-principles`.
+- Fold `kanso-pr` into `kanso-commit`, which now commits when asked instead of asking again.
+- Shorten `kanso-handoff`. It keeps your corrections in your own words.
+- Remove `kanso-task` and `kanso-prompting`. Prompts for models are covered by `mimesis-human`.
+
 ## [0.7.0] — 2026-11-04
 
 ### Added

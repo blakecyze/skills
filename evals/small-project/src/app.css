@@ -1,0 +1,3 @@
+.card { padding: 20px; border-radius: 12px; background: #fff; transition: transform .2s; }
+.card.tall { margin-top: -6px; padding: 24px; }
+.card:hover { transform: translateY(-8px); }

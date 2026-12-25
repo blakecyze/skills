@@ -3,7 +3,7 @@
   "name": "reel",
   "displayName": "Reel",
   "version": "1.0.0",
-  "description": "Record a polished product clip of a web page from a script: every frame captured, a natural cursor, smooth zooms, and a check on the result.",
+  "description": "Record a smooth product demo of a web page from a short script, with a natural cursor and no dropped frames.",
   "author": {
     "name": "Blake Cyze",
     "url": "https://cyze.dev"

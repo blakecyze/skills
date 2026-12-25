@@ -19,7 +19,7 @@
       { "voice": "noise", "attack": 70, "decay": 190, "width": 0.5, "pan": [-0.35, 0.35], "filter": { "type": "bandpass", "freq": [500, 1900, 800], "q": 0.8, "glide": 230 } }
     ] },
     "success": { "role": "occasional", "level": -32, "layers": [
-      { "voice": "strike", "material": "felt", "partials": [[1, 0], [2.003, -9], [3.011, -17], [4.03, -26]], "damp": 1.1, "pitch": 392, "decay": 330, "hardness": 0.22, "contact": 0.25, "repeat": { "notes": [0, 5], "every": 130 } }
+      { "voice": "strike", "material": "felt", "partials": [[1, 0], [2.003, -9], [3.011, -17], [4.03, -26]], "damp": 1.1, "pitch": 392, "decay": 150, "hardness": 0.22, "contact": 0.5, "repeat": { "notes": [0, 5], "every": 105 } }
     ] },
     "error": { "role": "occasional", "level": -32, "layers": [
       { "voice": "strike", "material": "felt", "pitch": 349, "decay": 110, "hardness": 0.22, "contact": 0.4, "repeat": { "notes": [0, -5], "every": 140 } },

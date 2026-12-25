@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Lead with finding duplicates and choosing the real copy. Shorter instructions, same script.
+
 ## 1.0.0
 
 - Build and refresh a git-ignored `map/` of duplicates, images, canonical choices, and area notes.

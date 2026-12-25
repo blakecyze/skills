@@ -20,7 +20,7 @@
     ] },
     "success": { "role": "occasional", "layers": [
       { "voice": "strike", "material": "glass", "pitch": 1240, "decay": 90, "hardness": 0.74, "contact": 0.5, "repeat": { "notes": [0, 5], "every": 105 } },
-      { "voice": "strike", "material": "bowl", "pitch": 587, "decay": 340, "hardness": 0.3, "contact": 0, "gain": -5, "delay": 105 }
+      { "voice": "strike", "material": "bowl", "pitch": 587, "decay": 230, "hardness": 0.3, "contact": 0.2, "gain": -6, "delay": 105 }
     ] },
     "error": { "role": "occasional", "layers": [
       { "voice": "strike", "material": "glass", "pitch": 540, "decay": 60, "hardness": 0.5, "contact": 0.5, "repeat": { "notes": [0, -4], "every": 125 } },

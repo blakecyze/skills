@@ -30,6 +30,4 @@ This is craft practice, not conversion data. No engagement or A/B evidence suppo
 
 Measured thresholds come from 18 images. They are leads to check against the sheet, and angle and light still need an eye.
 
-Validation scenarios live in `evals/evals.json`. They require judging actual agent work; static validation does not execute them.
-
 MIT. See [LICENSE](LICENSE).

@@ -35,7 +35,7 @@ class Fail extends Error { constructor(message, code = 1) { super(message); this
 
 /* What each role allows. Levels are loudness in LUFS; `level` is the default, `loud` the ceiling. */
 const ROLES = {
-  frequent: { level: -35, loud: -30, ms: 160, ring: 60, late: 20, harsh: 0.6 },
+  frequent: { level: -35, loud: -30, ms: 160, ring: 70, late: 20, harsh: 0.6 },
   occasional: { level: -31, loud: -25, ms: 600, ring: 280, late: 80, harsh: 0.7 },
   rare: { level: -27, loud: -20, ms: 2200, ring: 900, late: 150, harsh: 0.75 },
   ambient: { level: -42, loud: -36, ms: Infinity, ring: 0, late: Infinity, harsh: 0.5 },

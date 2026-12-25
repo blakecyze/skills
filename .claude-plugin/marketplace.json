@@ -1,6 +1,6 @@
 {
   "name": "cyze",
-  "description": "Skill libraries by Blake Cyze. Name the failure, give it a check, keep the always-loaded layer short.",
+  "description": "Skills by Blake Cyze that give coding agents senses: see a layout, watch an animation, hear a sound, catch a fake test.",
   "owner": {
     "name": "Blake Cyze",
     "url": "https://cyze.dev"
@@ -9,72 +9,114 @@
     {
       "name": "kanso",
       "source": "./skills/kanso",
-      "description": "Claude Code skills that keep AI-written code short and honest. Delete before you add, earn every line.",
+      "description": "The working loop around code: prove a fix reached the page, prove a line is needed, write an AGENTS.md that is true.",
       "category": "engineering",
-      "tags": ["code-quality", "refactoring", "review"]
+      "tags": [
+        "review",
+        "debugging",
+        "agents-md",
+        "commits"
+      ]
     },
     {
       "name": "mimesis",
       "source": "./skills/mimesis",
-      "description": "Strip AI tells from writing and design for human readers, and compile token-efficient instructions for machine readers. Guidelines outrank the model.",
+      "description": "Writing that sounds like you: learns from your own posts, works from your facts, and flags machine habits and invented claims.",
       "category": "writing",
-      "tags": ["writing", "prose", "prompting"]
-    },
-    {
-      "name": "swarm",
-      "source": "./skills/swarm",
-      "description": "Agent-orchestration skills for Claude Code. Fan work out in parallel, pick winners, and delegate execution to cheaper models, all under a hard cost ceiling.",
-      "category": "engineering",
-      "tags": ["agents", "orchestration", "parallel"]
+      "tags": [
+        "writing",
+        "editing",
+        "voice",
+        "changelog"
+      ]
     },
     {
       "name": "flow",
       "source": "./skills/flow",
-      "description": "Refine interface layout, type, colour, controls, accessibility, copy, and motion in one scoped pass.",
+      "description": "Interfaces an agent can see: layout measured on the rendered page, motion frame by frame, shaders on the GPU, sound on a meter.",
       "category": "design",
-      "tags": ["design", "ui", "accessibility", "design-system", "flutter", "react"]
-    },
-    {
-      "name": "delight",
-      "source": "./skills/delight",
-      "description": "Refine product feedback, celebrations, characters, and progress in one scoped pass.",
-      "category": "design",
-      "tags": ["design", "feedback", "motion", "characters", "habits"]
-    },
-    {
-      "name": "yum",
-      "source": "./skills/yum",
-      "description": "Find, compare, and adapt relevant design references in one scoped pass.",
-      "category": "design",
-      "tags": ["design", "research", "inspiration", "ux", "references"]
+      "tags": [
+        "design",
+        "ui",
+        "motion",
+        "shaders",
+        "sound"
+      ]
     },
     {
       "name": "litmus",
       "source": "./skills/litmus",
-      "description": "Evidence-led QA passes for web and mobile, with focused intermittent-failure diagnosis.",
+      "description": "Would your tests notice a bug, and is it really faster? Answers both by running them.",
       "category": "engineering",
-      "tags": ["testing", "qa", "reliability"]
+      "tags": [
+        "testing",
+        "mutation-testing",
+        "flaky-tests",
+        "benchmark"
+      ]
+    },
+    {
+      "name": "reel",
+      "source": "./skills/reel",
+      "description": "Record a smooth product demo of a web page from a short script, with a natural cursor and no dropped frames.",
+      "category": "design",
+      "tags": [
+        "demo",
+        "video",
+        "screen-recording"
+      ]
+    },
+    {
+      "name": "overnight",
+      "source": "./skills/overnight",
+      "description": "Long unattended work that only gets better: every pass is checked, saved, and can be rewound.",
+      "category": "productivity",
+      "tags": [
+        "unattended",
+        "iteration",
+        "rollback"
+      ]
     },
     {
       "name": "map",
       "source": "./skills/map",
-      "description": "A git-ignored map of what search cannot answer: computed duplicates, one image register, the choices search gets wrong, and pages that know when they have gone stale.",
+      "description": "Finds the copies of a thing and records which one is real, plus an image register and pages that know when they are stale.",
       "category": "engineering",
-      "tags": ["context", "duplication", "reuse", "images", "agents"]
+      "tags": [
+        "duplication",
+        "reuse",
+        "context"
+      ]
     },
     {
       "name": "vitrine",
       "source": "./skills/vitrine",
       "description": "Audit and art-direct how work is shown: product shots, thumbnails, cards, and heroes, with measured contrast and sets that do not look the same.",
       "category": "design",
-      "tags": ["design", "product-shots", "thumbnails", "art-direction", "rendering"]
+      "tags": [
+        "design",
+        "product-shots",
+        "thumbnails",
+        "art-direction",
+        "rendering"
+      ]
     },
     {
       "name": "wipe",
       "source": "./skills/wipe",
       "description": "Keep every UI pass as a version, compare any two on a slider page, and render a before/after clip from the same captures.",
       "category": "design",
-      "tags": ["design", "before-after", "iteration", "video"]
+      "tags": [
+        "design",
+        "before-after",
+        "iteration",
+        "video"
+      ]
     }
-  ]
+  ],
+  "renames": {
+    "delight": "flow",
+    "yum": "flow",
+    "swarm": null
+  }
 }

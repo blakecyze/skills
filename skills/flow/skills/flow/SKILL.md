@@ -1,37 +1,48 @@
 ---
 name: flow
-description: Refine interface layout, typography, colour, controls, copy, accessibility, and motion. Use during UI creation or when improving, polishing, or reviewing a page or component; infer relevant refinements without requiring a named domain.
+description: "Use when polishing, reviewing, or finishing the look of a web page or component: spacing, alignment, padding, wrapping, hierarchy, type, colour, contrast, dark mode, mobile layout, blurry images, focus. Also when something looks off, cramped, misaligned, cut off, uneven, or generic. Measures the rendered page and pictures what is out of true. Not for motion (flow-motion) or shaders (flow-shader)."
 ---
 
 # Flow
 
-Make the interface clearer, coherent, and comfortable to use. Preserve its identity and useful behaviour.
+Source code does not show a layout. Render it, measure it, look at it, then change it.
 
-## Controls
+```
+node <skill>/scripts/plumb.mjs <url|file> --out <temp>/before.png
+```
 
-`[scope] [review|apply] [focus]`
+`<skill>` is this file's folder. Needs Node 22 and any Chromium browser; installs nothing. It checks a phone and a desktop size in light and dark, and prints numbered findings with selectors. Open the sheet it names: each number is boxed there, and a dashed green line marks the edge that was missed. `--scope SEL` narrows it, `--before "click #open"` reaches a state, `--pages` saves whole-page pictures, `--help` lists the rest.
 
-All are optional. Infer scope from the current page, component, or UI changes. A review or explanation stays read-only; a build, fix, or refinement request authorises applying improvements within that scope. Focus such as `type`, `access`, or `motion` narrows the pass. Ask only when the target or a consequential decision cannot be inferred.
+## Work
 
-## Pass
+1. **Look first.** Run it on the untouched page and open the sheet. For a broad polish also use `--pages` and read them. Say in one line what the page is for and what gives it its character. That character stays.
+2. **Fix the cause, once.** Ten findings often share one token, one component, or one margin. Use the project's own scale and components. If a finding is deliberate, leave it and say so, or pass `--ignore SEL`.
+3. **Then use your eyes** for what numbers miss, with the list below.
+4. **Run it again** with the same flags plus `--since <temp>/before.json`, which reports fixed, remaining, and new. Look at the new sheet beside the old one. A clean run means no measured fault, which is less than good design.
 
-Inspect the interface, relevant code, existing tokens, and neighbouring components. Understand the task, action hierarchy, reading order, and density; no ceremonial statement is required. During a build, use these checks as the surface takes shape.
+Check the states people reach: open menu, error, empty, long name, loading. Each needs its own run with `--before`.
 
-Find the few changes with the most value: restore lost control or readability, clarify hierarchy, then improve consistency and feel. Preserve coherent choices even when another style could work. A broad pass considers relevant domains; it need not edit every domain or manufacture findings on a finished surface.
+| Finding | Usual cause | Fix |
+|---|---|---|
+| overflow | Fixed width, `nowrap`, or a grid column that cannot shrink | The tested fix it prints; often `minmax(0, 1fr)` or `min-width: 0` |
+| cut, spill | Fixed height around text | `min-height`, or let it grow |
+| scroll | `100vh` plus a header or margin | Grid or flex shell with one `1fr` row |
+| list, wrap | Bullet typed as text, or flex on a sentence | Real list with padding; wrap the text in one element |
+| heights, align, gap | One item with its own margin, border, or `align-self` | Put the rule on the parent |
+| padding | Last child's margin, letter-spacing, line height | Zero the edge margins; use `gap` |
+| contrast in one theme | A colour written by hand instead of by role | Fix the token, then check both themes |
 
-Load only guidance needed for the work:
+## Judgement
 
-| Focus | Reference |
-|---|---|
-| Layout, type, colour, surface, copy | [visual.md](references/visual.md) |
-| Keyboard, semantics, states, responsive stress | [interaction.md](references/interaction.md) |
-| Transitions, gestures, timing, reduced motion | [motion.md](references/motion.md) |
-| Measuring contrast or discovering repeated style values | [measurement.md](references/measurement.md) |
+- **Rank before you decorate.** Squint at the picture: one thing should win, then a clear second. If everything is medium, make the main thing bigger and the rest quieter.
+- **Fewer boxes.** Space and a shared edge group things well. A card earns its border when it can be picked, moved, or compared. Never nest them.
+- **Left by default.** Centre a short hero or an empty state, not paragraphs, lists, or every section.
+- **Space tells the story.** More between groups than inside them. Equal gaps everywhere read as a template.
+- **Keep the identity.** Do not swap the font, palette, radius, or tone, or add gradients, badges, icons, or sections nobody asked for.
+- **Copy counts.** Buttons say what happens. Cut the line that repeats its heading. Leave prices, claims, and legal text alone.
 
-For a dedicated animation build or accessibility investigation, `flow-motion` and `flow-access` offer focused workflows when installed. The broad pass handles routine motion and access checks itself; neither specialist is a dependency.
+Open [references/access.md](references/access.md) when you change a control, dialog, or form, or are asked about accessibility. Open [references/feedback.md](references/feedback.md) when you design a response to an action: saving, errors, empty states, celebration.
 
-Apply the smallest coherent repair using existing components. Copy and accessibility repairs are in scope when they serve the requested refinement. Preserve business rules, data contracts, destinations, and established brand choices. Do not turn a polish pass into a feature rebuild. New identity or exploratory variants require that intent in the brief.
+## Report
 
-Inspect the rendered result where available, at relevant sizes and states. Exercise affected controls and interruption paths. Source inspection and scanners cannot establish the full visual or accessibility result. Repeat only when changes or unresolved issues justify it; stop when further changes are taste alone.
-
-Report the useful changes or findings, their locations, and checks actually run. For review, prioritise evidence and the smallest repair. No fixed finding count, taxonomy quota, or approval round is needed for already-authorised work.
+What was wrong, what changed, and the before and after counts. Name what you left on purpose and what was not checked, such as Safari or a real phone. If asked only for a review, change nothing. Never call it done from the code alone.

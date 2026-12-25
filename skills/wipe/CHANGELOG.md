@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Halve the instructions. Same script.
+
 ## 1.0.1
 
 - Draw clip labels and the version strip about 1.6 times larger, so they stay readable when a clip plays at phone width.

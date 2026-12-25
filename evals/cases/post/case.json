@@ -1,0 +1,1 @@
+{"plugin": "mimesis", "skill": "mimesis-human", "prompt": "write the X post for this release from notes.md and save it as post.txt. my older posts are in old-posts/, it should sound like me and not like AI. under 280 characters. don't ask me anything"}

@@ -1,38 +1,35 @@
 # Flow
 
-Refine interface layout, type, colour, controls, accessibility, copy, and motion in one scoped pass.
+An agent edits an interface by reading its source, which is like tuning a piano from the sheet music. Flow lets it look, watch, and listen first. Each skill has one script that measures the real thing and returns a few numbers and one picture.
 
 ## Install
 
 ```bash
-npx skills@latest add blakecyze/skills --skill flow
+npx skills@latest add blakecyze/skills --skill flow flow-motion flow-shader flow-sound
 ```
 
-For a local clone, replace `blakecyze/skills` with `.` from the repository root. Claude Code can install the library with `/plugin marketplace add blakecyze/skills` followed by `/plugin install flow@cyze`.
+In Claude Code: `/plugin marketplace add blakecyze/skills`, then `/plugin install flow@cyze`.
 
-## Use
+## The skills
 
-```text
-$flow settings page
-$flow review checkout
-$flow apply dashboard type,layout
-```
+| Skill | Say | It |
+|---|---|---|
+| [flow](skills/flow/SKILL.md) | "something looks off", "is it ok on phones?" | Renders the page at phone and desktop sizes, light and dark, and boxes what is out of true |
+| [flow-motion](skills/flow-motion/SKILL.md) | "the drawer jumps", "it feels glitchy" | Tries every control, photographs the motion frame by frame, and names the frame that is wrong |
+| [flow-shader](skills/flow-shader/SKILL.md) | "make it lighter but keep the look" | Shows the frame, finds faults, measures GPU cost, and compares the old picture with the new |
+| [flow-sound](skills/flow-sound/SKILL.md) | "too chime-y, more like felt" | Builds interface sounds from a recipe, then checks loudness, ringing and harshness |
 
-[The flow skill](skills/flow/SKILL.md) accepts optional scope, `review` or `apply`, and focus. Ordinary language works too. Reviews stay read-only; build and refinement requests authorise improvements within scope. A broad pass considers relevant areas without requiring changes everywhere.
+Needs Node 22 and any Chromium browser. Installs nothing.
 
-Implicit selection is enabled: an agent can use the skill during relevant work without an explicit command. Selection depends on the host and task, so this is not a guaranteed background process. Supporting guidance loads only as needed, and the skill installs independently.
+## Limits
 
-## Migration from 2.x
+- Chromium only, with an emulated phone. Safari and real touch hardware are not covered.
+- On pages it had never seen, the layout check found 60 to 75% of planted faults. Look at the picture as well as the list.
+- `--all` in Flow motion does not try drags, page transitions, or entrance animations.
+- Nobody but you can say whether a sound is nice.
 
-`flow` replaces the old broad and domain passes. `flow-motion` and `flow-access` remain as rewritten specialists. Use `review` for audits and an optional focus for domain passes. When upgrading, retain the new `flow`, `flow-motion`, and `flow-access` folders and remove obsolete Flow skill folders if the installer leaves them behind. Remove legacy Flow adapter blocks or rules that still point to `flow-principles`; the standalone skill now carries its references, scanners, and defaults. The old adapter installer is retired.
+## Moving from 3.x
 
-## Focused skills
-
-Use the broad pass for ordinary refinement. These independently installable skills serve distinct tasks; they are not additional required steps.
-
-| Skill | Use for |
-|---|---|
-| [flow-motion](skills/flow-motion/SKILL.md) | Build or diagnose a specific animation or gesture |
-| [flow-access](skills/flow-access/SKILL.md) | Run a focused accessibility review or repair |
+`flow-access` is now a reference inside `flow`, along with the feedback advice from Delight and the source list from Yum. The token scanners and their default scale are gone: Flow measures the page and leaves your scale alone. Remove the old folders if your installer leaves them behind.
 
 MIT. See [LICENSE](LICENSE).
