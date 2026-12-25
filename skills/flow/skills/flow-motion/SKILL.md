@@ -8,14 +8,15 @@ description: "Use when building, fixing, or reviewing anything that moves in a w
 You cannot see motion in source code. Photograph it, read the sheet, then change it.
 
 ```
-node <skill>/scripts/strobe.mjs <url|file> --do "click #open; wait 120; press Escape" --out <temp>/before.png
+node <skill>/scripts/strobe.mjs <url|file> --all                                    # tries every kind of control, lists the faults
+node <skill>/scripts/strobe.mjs <url|file> --do "click #open; wait 60; press Escape" --out <temp>/before.png
 ```
 
 `<skill>` is this file's folder. Needs Node 22 and any Chromium browser; installs nothing. `--help` lists the actions and flags. Open the sheet it names: film on top, one dot per frame below, so dots far apart mean fast.
 
 ## Work
 
-1. **Record before editing.** Save the sheet and the printed numbers. If the complaint does not show up, change the recording until it does: `--edges SEL` for hover flicker, `--real` for dropped frames, a second action partway through for interruptions, `--before` to reach the right state.
+1. **Find it, then record it, before editing.** A vague complaint starts with `--all`; a specific one goes straight to `--do`. `--all` takes a minute or two and only runs on local pages. If a glance at the code already gives you the cause, fix it and record once at the end. Save the sheet and the printed numbers. If the complaint does not show up, change the recording until it does: `--edges SEL` for hover flicker, `--real` for dropped frames, a second action partway through for interruptions, `--before` to reach the right state.
 2. **Name the cause from the evidence.** The table is a starting point.
 3. **Fix that cause**, reusing the project's own motion tokens and components.
 4. **Record again with the same command.** Compare the two sheets. A clean exit means no measured fault; whether it feels right is your judgement from the sheet, and finally the user's.

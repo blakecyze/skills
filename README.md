@@ -1,8 +1,12 @@
 # skills
 
-Ten skill libraries for AI coding agents: code, prose, orchestration, interface design, product delight, design research, QA, repo maps, how work is shown, and how it changed.
+Coding agents work blind. They write an animation without seeing it move, call a page fixed without loading it, and trust a test nobody has watched fail.
 
-Each library turns judgement into a concrete decision or check: which code to delete, what makes a sentence weak, whether an animation blocks the task, or what a design reference actually proves. They work in Claude Code, Cursor, Codex, and other agents that read skill files.
+These skills give them the missing senses. Most come with a small script that measures the real thing and hands back a few numbers and, where it helps, one picture.
+
+![A drawer photographed frame by frame. The curve underneath shows it jumping 137 pixels in a single frame when Escape is pressed.](docs/strobe.png)
+
+*"The drawer feels glitchy." [flow-motion](skills/flow/skills/flow-motion/SKILL.md) pressed Escape 60 ms after opening it, and circled the frame that jumps.*
 
 ## Install
 
@@ -10,137 +14,84 @@ Each library turns judgement into a concrete decision or check: which code to de
 npx skills@latest add blakecyze/skills
 ```
 
-Or, in Claude Code, install any library as a plugin:
+Or in Claude Code, take the libraries you want:
 
 ```
 /plugin marketplace add blakecyze/skills
-/plugin install kanso@cyze
-/plugin install mimesis@cyze
-/plugin install swarm@cyze
 /plugin install flow@cyze
-/plugin install delight@cyze
-/plugin install yum@cyze
+/plugin install kanso@cyze
 /plugin install litmus@cyze
+/plugin install mimesis@cyze
+/plugin install reel@cyze
+/plugin install overnight@cyze
+/plugin install wipe@cyze
 /plugin install map@cyze
 /plugin install vitrine@cyze
-/plugin install wipe@cyze
 ```
 
-Each library also stands alone. Its own README covers tool-specific installers and configuration.
+Then talk normally. There are no commands to learn.
 
-## Why use it?
+## What they do
 
-- **Scoped passes.** Name the surface and the outcome; specialist detail loads when needed.
-- **A check per rule.** Every rule can be evaluated against the source. If it can't, it doesn't ship.
-- **Context on demand.** Standing principles stay short where a library needs them. Flow, Delight, and Yum load only for the relevant task, with supporting detail read as needed.
-- **Computed numbers.** Contrast ratios and scale membership come from scripts. A guessed number is a fabricated one.
+### See, watch, listen: [flow](skills/flow)
 
-## Reference
-
-### [kanso](skills/kanso)
-
-Code. Keeps AI-written output short and honest: delete before you add, earn every line.
-
-| Skill | Does |
+| Skill | Say |
 |---|---|
-| [kanso-principles](skills/kanso/skills/kanso-principles/SKILL.md) | Standing anti-dilution rules for all code work. Auto-loads. |
-| [kanso-audit](skills/kanso/skills/kanso-audit/SKILL.md) | Code review and pattern analysis of a diff, branch, or codebase |
-| [kanso-council](skills/kanso/skills/kanso-council/SKILL.md) | The audit run by every agent CLI on the machine, merged by consensus |
-| [kanso-refactor](skills/kanso/skills/kanso-refactor/SKILL.md) | Clean up, tighten, and de-bloat code |
-| [kanso-nuclear](skills/kanso/skills/kanso-nuclear/SKILL.md) | Deep structural audit of a whole codebase |
-| [kanso-task](skills/kanso/skills/kanso-task/SKILL.md) | Sharpen a rough request before running it, carefully |
-| [kanso-commit](skills/kanso/skills/kanso-commit/SKILL.md) | Stage work and split it into logical commits |
-| [kanso-pr](skills/kanso/skills/kanso-pr/SKILL.md) | Pull request descriptions and branch summaries |
-| [kanso-context](skills/kanso/skills/kanso-context/SKILL.md) | Create and prune AGENTS.md / CLAUDE.md files |
-| [kanso-handoff](skills/kanso/skills/kanso-handoff/SKILL.md) | Packs the session into one file so `/clear` costs nothing |
-| [kanso-unasked](skills/kanso/skills/kanso-unasked/SKILL.md) | Shows every change you didn't ask for, then cuts what you reject |
-| [kanso-prompting](skills/kanso/skills/kanso-prompting/SKILL.md) | Rules for writing better prompts for frontier models |
+| [flow](skills/flow/skills/flow/SKILL.md) | "Something looks off on this page" |
+| [flow-motion](skills/flow/skills/flow-motion/SKILL.md) | "The card jitters when my mouse is near the bottom" |
+| [flow-shader](skills/flow/skills/flow-shader/SKILL.md) | "Make this background lighter without changing the look" |
+| [flow-sound](skills/flow/skills/flow-sound/SKILL.md) | "Too chime-y, make it feel like felt" |
 
-### [mimesis](skills/mimesis)
+### Prove it: [litmus](skills/litmus) and [kanso](skills/kanso)
 
-Prose. Strips AI tells from writing meant for people, and compiles token-efficient instructions for machines. This README went through it.
-
-| Skill | Does |
+| Skill | Say |
 |---|---|
-| [mimesis-principles](skills/mimesis/skills/mimesis-principles/SKILL.md) | Standing anti-tell rules for all generated prose. Auto-loads. |
-| [mimesis-human](skills/mimesis/skills/mimesis-human/SKILL.md) | Audit, rewrite, or generate text that reads as human |
-| [mimesis-concise](skills/mimesis/skills/mimesis-concise/SKILL.md) | Shorter and denser without losing meaning |
-| [mimesis-tone](skills/mimesis/skills/mimesis-tone/SKILL.md) | Five named voices: persuasive, practitioner, warm, blunt, plain |
-| [mimesis-design](skills/mimesis/skills/mimesis-design/SKILL.md) | Spot and strip machine-made design tells from an interface |
-| [mimesis-compile](skills/mimesis/skills/mimesis-compile/SKILL.md) | Dense, structured instructions for machine readers |
+| [still-broken](skills/kanso/skills/still-broken/SKILL.md) | "Still broken, it looks exactly the same" |
+| [litmus-tests](skills/litmus/skills/litmus-tests/SKILL.md) | "Would these tests even catch a bug?" |
+| [litmus-bench](skills/litmus/skills/litmus-bench/SKILL.md) | "Is it really faster?" |
+| [kanso-audit](skills/kanso/skills/kanso-audit/SKILL.md) | "Look over my branch, I think it's bloated" |
 
-### [swarm](skills/swarm)
+### Set up, hand over, tidy: [kanso](skills/kanso) and [map](skills/map)
 
-Orchestration. Fans work out to parallel agents, picks winners, and delegates execution to cheaper models, all under a hard cost ceiling.
-
-| Skill | Does |
+| Skill | Say |
 |---|---|
-| [swarm-principles](skills/swarm/skills/swarm-principles/SKILL.md) | Standing rules for when to fan out and when not to. Auto-loads. |
-| [swarm-explore](skills/swarm/skills/swarm-explore/SKILL.md) | Read-only parallel fan-out over a large codebase |
-| [swarm-plan](skills/swarm/skills/swarm-plan/SKILL.md) | Break a large task into parallel workstreams |
-| [swarm-improve](skills/swarm/skills/swarm-improve/SKILL.md) | Audit a codebase for latent work and capture it as a backlog |
-| [swarm-execute](skills/swarm/skills/swarm-execute/SKILL.md) | Run planned work through cheaper models |
-| [swarm-bulldoze](skills/swarm/skills/swarm-bulldoze/SKILL.md) | Best-of-N: try several approaches, keep the winner |
-| [swarm-refine](skills/swarm/skills/swarm-refine/SKILL.md) | Parallel critics attack one artefact from several angles |
+| [kanso-context](skills/kanso/skills/kanso-context/SKILL.md) | "Walk me through setting up AGENTS.md" |
+| [kanso-commit](skills/kanso/skills/kanso-commit/SKILL.md) | "Commit this in sensible chunks" |
+| [kanso-handoff](skills/kanso/skills/kanso-handoff/SKILL.md) | "I'm about to /clear" |
+| [kanso-unasked](skills/kanso/skills/kanso-unasked/SKILL.md) | "What did you add that I didn't ask for?" |
+| [map](skills/map/skills/map/SKILL.md) | "Which of these four buttons is the real one?" |
 
-### Design refinement passes
+### Leave it running: [overnight](skills/overnight)
 
-Each pass accepts optional scope, `review` or `apply`, and focus. Use ordinary language or name the pass. Relevant guidance can activate during design work; a broad pass need not change every domain.
-
-| Pass | Purpose |
+| Skill | Say |
 |---|---|
-| [flow](skills/flow/skills/flow/SKILL.md) | Refine layout, type, colour, controls, accessibility, copy, and motion |
-| [delight](skills/delight/skills/delight/SKILL.md) | Refine product feedback, celebrations, character reactions, and progress |
-| [yum](skills/yum/skills/yum/SKILL.md) | Find, compare, and adapt relevant design references |
-| [vitrine](skills/vitrine/skills/vitrine/SKILL.md) | Audit and art-direct how work is shown: product shots, thumbnails, cards, and heroes |
+| [overnight-passes](skills/overnight/skills/overnight-passes/SKILL.md) | "15 more passes while I sleep, and keep the laptop awake" |
 
-Focused skills: [flow-motion](skills/flow/skills/flow-motion/SKILL.md), [flow-access](skills/flow/skills/flow-access/SKILL.md), [delight-character](skills/delight/skills/delight-character/SKILL.md), and [delight-habits](skills/delight/skills/delight-habits/SKILL.md). Use them for dedicated work; routine refinement stays in the broad pass.
+### Show your work: [reel](skills/reel), [wipe](skills/wipe), [vitrine](skills/vitrine), [mimesis](skills/mimesis)
 
-Each includes its own resources. Installation and migration notes: [Flow](skills/flow/README.md), [Delight](skills/delight/README.md), [Yum](skills/yum/README.md), [Vitrine](skills/vitrine/README.md).
-
-### [litmus](skills/litmus)
-
-Behavioural QA with evidence tied to the tested build and environment.
-
-| Skill | Purpose |
+| Skill | Say |
 |---|---|
-| [litmus](skills/litmus/skills/litmus/SKILL.md) | Plan, run, or repair a scoped web or mobile QA pass |
-| [litmus-flakes](skills/litmus/skills/litmus-flakes/SKILL.md) | Diagnose intermittent failures without retrying until green |
+| [demo-reel](skills/reel/skills/demo-reel/SKILL.md) | "Record a quick demo for my post" |
+| [wipe](skills/wipe/skills/wipe/SKILL.md) | "Make a before and after" |
+| [vitrine](skills/vitrine/skills/vitrine/SKILL.md) | "Our thumbnails all look the same" |
+| [mimesis-human](skills/mimesis/skills/mimesis-human/SKILL.md) | "This screams AI, fix it" |
 
-### [map](skills/map)
+![A cursor opens a form, types a bird sighting, saves it, and the new card appears in the grid](docs/reel.gif)
 
-A git-ignored map of what search cannot answer, for agents working in the repo.
+*Filmed by demo-reel from eight lines of storyboard. The page runs on a stopped clock, so no frame is dropped.*
 
-| Skill | Purpose |
-|---|---|
-| [map](skills/map/skills/map/SKILL.md) | Build and refresh computed duplicates, one image register, the choices search gets wrong, and pages that know when they are stale |
+RESULTS
 
-### [wipe](skills/wipe)
+## How they are built
 
-Before and after. Keeps each UI pass as a version, compares any two on a slider page, and renders a clip from the same captures.
+- One script, one job. It measures, and the agent judges.
+- Instructions stay under 60 lines. Detail loads only when a task needs it.
+- Nothing to install. Browser tools use Node and the Chromium you already have, the rest is standard Python, and a few features use ffmpeg.
+- Findings name a cause and a place. When a tool finds nothing, it says what it did not check.
+- Each skill folder works alone in Claude Code, Codex, Cursor, and anything else that reads the [Agent Skills](https://agentskills.io) format.
 
-| Skill | Purpose |
-|---|---|
-| [wipe](skills/wipe/skills/wipe/SKILL.md) | Snap versions as you iterate, compare them, and render a before/after GIF or MP4 |
+## Coming from an older version
 
-## Layout
+Thirty-seven skills became eighteen. Delight and Yum are now part of Flow. Swarm is no longer here, since current agents plan and delegate on their own, and it lives on in [its own repository](https://github.com/blakecyze/swarm). Each library's changelog says where its pieces went.
 
-```
-skills/
-  kanso/      code
-  mimesis/    prose
-  swarm/      agents
-  flow/       design
-  delight/    product feedback
-  yum/        design research
-  litmus/     QA
-  map/        repo context
-  vitrine/    showing work
-  wipe/       before/after
-```
-
-Each library is a complete Claude Code plugin with its own README, changelog, and licence. The standalone repos ([kanso](https://github.com/blakecyze/kanso), [mimesis](https://github.com/blakecyze/mimesis), [swarm](https://github.com/blakecyze/swarm)) remain live. This repo is the front door.
-
-## Licence
-
-MIT.
+MIT. See [LICENSE](LICENSE).

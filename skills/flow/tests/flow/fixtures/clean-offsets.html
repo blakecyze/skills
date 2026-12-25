@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><title>Offsets on purpose</title>
+<style>
+:root{--bg:#fff;--fg:#1b1b1b;--card:#f4f4f2;--line:#d8d8d4;--soft:#595959;--btn:#1b1b1b;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#eee;--card:#1e1e1e;--line:#333;--soft:#a8a8a8;--btn:#fff;--on:#111}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui}
+/* links are padded for the finger and pulled back so their text meets the edge */
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line)}header nav{display:flex;margin-right:-12px}header a{padding:10px 12px;color:inherit;text-decoration:none}
+.tools{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 8px 24px;border-bottom:1px solid var(--line)}.tools button{width:44px;height:44px;padding:12px;border:0;background:none;color:inherit}.tools svg{display:block}
+main{max-width:960px;margin:0 auto;padding:32px 24px}section{margin:0 0 48px}h2{font-size:24px;margin:0 0 12px}p{margin:0 0 12px}
+h1{font-size:72px;line-height:1.05;margin:0 0 16px -4px;letter-spacing:-.02em}
+.step p{margin-left:12px}.quote{border-left:3px solid var(--line);margin-left:4px;padding-left:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border-radius:12px;padding:20px}
+.card a{margin-top:auto;background:var(--btn);color:var(--on);border-radius:8px;padding:10px 16px;text-decoration:none}
+.card h3{margin:0 0 8px}.card.pro{margin:-8px 0;padding:28px 20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-bottom:12px}.steps .card:nth-child(even){position:relative;top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.side{width:240px;margin-left:-12px}.side h3{font-size:14px;margin:0 0 4px;padding:0 12px}.side a{display:block;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none}.side a:first-of-type{background:var(--card)}
+.bleed{background:var(--card);border-radius:12px;padding:12px;margin:0 -12px}
+.dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f37;margin-right:6px}
+.paper{color:#222;background:#fff;border:1px solid #ccc;box-shadow:0 1px 4px #0003;padding:24px;max-width:420px}
+a:focus-visible,button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+@media(max-width:600px){.cards,.steps{grid-template-columns:1fr}.card.pro{margin:0}.steps .card:nth-child(even){top:0}h1{font-size:44px;margin-left:-3px}}
+</style>
+<header><strong>Offsets</strong><nav><a href="#a">Work</a><a href="#b">About</a></nav></header>
+<div class=tools><span>Library</span><button aria-label=Search><svg width=20 height=20 viewBox="0 0 20 20" fill=none stroke=currentColor stroke-width=2><circle cx=9 cy=9 r=7 /><path d="M14 14l5 5"/></svg></button></div>
+<main>
+<section><h1>Large type</h1><p>The headline is pulled left so its stem looks level with this text.</p><p>Everything here is offset on purpose.</p><p>None of it should be reported.</p></section>
+<section class=step><h2>First step</h2><p>Every paragraph under a step is indented by the same amount.</p></section>
+<section class=step><h2>Second step</h2><p>So the indent is a style and nothing has slipped.</p></section>
+<section><h2>A quote</h2><p>Someone said this.</p><p class=quote>Quoted text sits inside its rule.</p><p>And then it goes on.</p><p class=dot>Online now</p></section>
+<section><h2>Plans</h2><div class=cards><div class=card><h3>Small</h3><p>One project.</p><a href="#1">Choose Small</a></div><div class="card pro"><h3>Medium</h3><p>Ten projects, with approvals and a longer line of copy that wraps.</p><a href="#2">Choose Medium</a></div><div class=card><h3>Large</h3><p>No limit.</p><a href="#3">Choose Large</a></div></div></section>
+<section><h2>Staggered</h2><div class=steps><div class=card>Plan the work</div><div class=card>Draw the parts</div><div class=card>Build the thing</div><div class=card>Send it out</div></div></section>
+<section><h2>Tags</h2><div class=chips><span>Woodwork</span><span>Metal</span><span>Paper</span><span>Glass</span><span>Ceramics</span><span>Printing</span><span>Letterpress</span><span>Binding</span><span>Upholstery</span><span>Weaving</span><span>Basketry</span></div></section>
+<section><div class=side><h3>Projects</h3><a href="#p1">Garden</a><a href="#p2">Kitchen</a><a href="#p3">Loft</a></div></section>
+<section><h2>Bleed</h2><p>The panel below reaches out so its text meets this edge.</p><div class=bleed>Text inside the panel lines up with the text outside it.</div><p>And back to normal.</p></section>
+</main></html>

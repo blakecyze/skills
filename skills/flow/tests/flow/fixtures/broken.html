@@ -1,0 +1,54 @@
+<!doctype html><html lang=en><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><title>Broken</title>
+<style>
+:root{--bg:#fff;--fg:#1b1b1b;--card:#f4f4f2;--line:#d8d8d4;--muted:#5d5d5d}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#eee;--card:#1e1e1e;--line:#333;--muted:#5d5d5d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui}
+main{max-width:960px;margin:0 auto;padding:32px 24px}section{margin:0 0 40px}h2{font-size:24px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.btn{display:inline-block;border:0;border-radius:8px;padding:10px 16px;background:#1f4fd8;color:#fff;font:600 16px/24px system-ui;text-decoration:none}
+/* overflow */ #wide{width:520px;background:var(--card);padding:12px}
+/* cut */ #cutbox{height:58px;overflow:hidden} #cutbox p{margin:0}
+#wrapcut{overflow:hidden;width:260px;height:60px} #cornercard{width:280px;height:52px;padding:12px}
+/* align */ .rows>div{padding:12px 16px;border-bottom:1px solid var(--line)} .rows>div:nth-child(3){margin-left:2px}
+/* gap */ .stack>div{margin-bottom:16px}.stack>div:nth-child(2){margin-bottom:19px}
+/* heights */ .uneven{display:flex;gap:16px;align-items:flex-start}.uneven>div{flex:1}
+/* contrast */ #muted{color:var(--muted)} #hero{background:linear-gradient(90deg,#123 0%,#f4f4f4 100%);color:#fff;padding:24px;font-size:18px} #faded{opacity:.45}
+/* bullets */ .tick{list-style:none;padding:0;width:240px}.tick li::before{content:"• "}
+#flexli{list-style:none;padding:0;width:300px}#flexli li{display:flex;gap:6px}
+/* target */ .tiny a{display:inline-block;width:16px;height:16px;background:#1f4fd8;margin-right:4px}
+/* padding */ #offbtn{padding:10px 24px 10px 16px;text-align:center} #marg p{margin:0 0 16px}
+#lowtext{padding:16px 16px 6px}
+/* hover */ .hov{display:flex;gap:12px}.hov a{padding:8px 12px;border:1px solid var(--line);color:inherit;text-decoration:none;border-radius:6px}.hov a:hover{border-width:3px}
+/* focus */ #nofocus:focus{outline:none}
+/* corner */ #round{border-radius:16px;border:1px solid var(--line);width:240px}#round .top{height:60px;background:#1f4fd8}
+/* overlap */ #lap{position:relative;height:60px}#lap p{position:absolute;margin:0;top:0;left:0}#lap p+p{top:9px;left:30px}
+/* spill */ #spillbox{width:200px;height:40px;background:var(--card);border:1px solid var(--line);padding:8px}#spillbox p{margin:0}
+/* icon */ .ic{display:flex;gap:8px;align-items:flex-start}.ic svg{margin-top:9px;flex:none}
+#scroller{height:100px;overflow-y:auto;border:1px solid var(--line)}#scroller div{height:101px}
+#squash{display:flex;gap:16px}#squash .big{flex:none;width:270px;height:120px;background:var(--card)}#squash p{width:64px;margin:0}
+.small15{font-size:15px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<section><h2>Overflow</h2><div id=wide>A fixed width panel that does not shrink on a phone</div></section>
+<section><h2>Cut</h2><div id=cutbox><p>This paragraph has a good deal of text in it, so that in a box with a fixed height it will certainly be cut off at the bottom, on phones and on desktops alike, because it needs about four lines of room at the very least and the box only has room for two of them, which is a fault.</p></div><br><div id=wrapcut><div class=card id=cornercard>Corner is hidden</div></div></section>
+<section><h2>Rows</h2><div class=rows><div>First row</div><div>Second row</div><div>Third row</div><div>Fourth row</div><div>Fifth row</div></div></section>
+<section><h2>Gaps</h2><div class=stack><div class=card>One</div><div class=card>Two</div><div class=card>Three</div><div class=card>Four</div><div class=card>Five</div></div></section>
+<section><h2>Heights</h2><div class=uneven><div class=card>Short view</div><div class=card>A longer view<br>on two lines</div></div></section>
+<section><h2>Contrast</h2><p id=muted>Muted text that is fine in light and poor in dark.</p><div id=hero>White text that runs from a dark ground all the way over to a very light one</div><p id=faded>Faded through opacity</p></section>
+<section><h2>Bullets</h2><ul class=tick><li>The text of this item is long enough to wrap onto a second line</li><li>So is the text of this other item, which also wraps</li></ul>
+<ul id=flexli><li>Save the <strong>whole project</strong> before you close the window, or lose it</li></ul></section>
+<section><h2>Targets</h2><div class=tiny><a href="#a" aria-label=a></a><a href="#b" aria-label=b></a><a href="#c" aria-label=c></a></div></section>
+<section><h2>Padding</h2><p><a class=btn id=offbtn href="#x">Off centre</a></p><p><a class=btn id=lowtext href="#y">Low text</a></p><div class=card id=marg><h3 style="margin:0 0 8px">Title</h3><p>Body copy with a margin under it.</p></div></section>
+<section><h2>Hover</h2><div class=hov><a href="#1">Alpha</a><a href="#2">Beta</a><a href="#3">Gamma</a></div></section>
+<section><h2>Focus</h2><button class=btn id=nofocus>No focus ring</button> <button class=btn style="width:110px">Wrapping label</button></section>
+<section><h2>Corner</h2><div id=round><div class=top></div><div style="padding:12px">Card with a header</div></div></section>
+<section><h2>Overlap</h2><div id=lap><p>The first label on the page</p><p>The second label</p></div></section>
+<section><h2>Spill</h2><div id=spillbox><p>Text that needs far more room than this box was ever given</p></div></section>
+<br><br><section><h2>Icon</h2><div class=ic><svg width=16 height=16><circle cx=8 cy=8 r=8 /></svg><span>Icon sits low</span></div></section>
+<section><h2>Scroll</h2><div id=scroller><div>Nearly fits</div></div></section>
+<section><h2>Squash</h2><div id=squash><div class=big></div><p>Some copy that is squeezed into very little room here</p></div></section>
+<section><h2>Pictures</h2><img id=blurry src=small.png width=300 height=180 alt=""><img id=ok src=good.png width=300 height=180 alt=""><img id=huge src=huge.png width=150 height=90 alt=""><img id=stretch src=good.png width=200 height=200 alt=""><img id=gone src=missing.png width=50 height=50 alt=""></section>
+<section><h2 id=orphan style="width:300px">A heading that leaves one word</h2><p class=small15>Fifteen pixels, once.</p><p>a</p><p>b</p><p>c</p><p>d</p></section>
+</main></html>

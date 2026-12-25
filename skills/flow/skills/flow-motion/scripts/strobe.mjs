@@ -104,7 +104,10 @@ export function analyse(values, unit, events = [0]) {
   const jumps = [];
   steps.forEach((d, i) => {
     const usual = Math.max(middle(steps.slice(Math.max(0, i - 4), i)), middle(steps.slice(i + 1, i + 5)), unit * 0.5);
-    if (Math.abs(d) <= Math.max(unit * 6, usual * 3.5)) return;
+    // An input that lands mid-flight is where restarts happen, so there a step twice its neighbours is enough.
+    const cut = i > 1 && events.slice(1).some(e => e.frame === i) && Math.abs(steps[i - 1]) > unit && Math.abs(d) > unit * 6
+      && Math.abs(d) > 2 * Math.max(Math.abs(steps[i - 1]), Math.abs(steps[i + 1] ?? 0));
+    if (!cut && Math.abs(d) <= Math.max(unit * 6, usual * 3.5)) return;
     const before = jumps.at(-1);
     if (before && i + 1 - (before.frame + before.by.length - 1) === 1) before.by.push(d); else jumps.push({ frame: i + 1, by: [d] });
   });
@@ -154,7 +157,7 @@ async function record(browser, target, { size: [width, height], theme, before = 
   await run(ms);
   const problems = page.problems;
   await page.close();
-  return { frames, events, layout: [...layout], problems };
+  return { frames, events, layout: [...layout], problems, view: [width, height] };
 }
 
 function measure({ frames, events }, limit) {
@@ -192,7 +195,11 @@ function judge(tracks, take) {
     if (shaking.length) add('problem', `shake ${shaking[0][1].turns}`, who => `${who} shake${who.includes(',') ? '' : 's'}: ${shaking.map(([k]) => k).join(' and ')} changed direction ${shaking[0][1].turns} times`, t.name);
     const jumped = new Map();
     if (!shaking.length) for (const [name, f] of moves) for (const j of f.jumps) jumped.set(j.frame, [...(jumped.get(j.frame) ?? []), { name, ...j }]);
+    // How much of the element was on screen just before and after. Nobody sees a jump behind the edge of the window.
+    const shown = frame => Math.max(...[t.seen[frame - 1], t.seen[frame]].map(([x, y, w, h]) =>
+      Math.max(0, Math.min(take.view[0], x + w / 2) - Math.max(0, x - w / 2)) * Math.max(0, Math.min(take.view[1], y + h / 2) - Math.max(0, y - h / 2)) / (w * h || 1)));
     for (const [frame, parts] of jumped) {
+      if (shown(frame) < 0.1 && parts.every(p => p.name === 'opacity')) continue;
       const at = round(frame * FRAME), size = parts.map(p => `${p.name} ${p.by.map(v => (v > 0 ? '+' : '') + round(v, p.name === 'opacity' ? 2 : 0)).join(' then ')}`).join(', ');
       if (t.arrives > 0 && frame === t.arrives) { add('note', `arrive ${frame}`, who => `${who} appear${who.includes(',') ? '' : 's'} at ${at} ms with no transition`, t.name); continue; }
       const alone = moves.every(([, f]) => f.ms <= 20), event = take.events.find(e => frame - e.frame === 1);
@@ -292,6 +299,11 @@ function controls(scope, known) {
     }
   } };
   for (const sheet of document.styleSheets) try { read(sheet.cssRules); } catch { /* another origin */ }
+  // Chrome hides the rules of a page opened from disk, so anything set up to glide is a candidate as well.
+  for (const el of root.querySelectorAll('*')) {
+    const c = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (/transform|translate|scale|all/.test(c.transitionProperty) && parseFloat(c.transitionDuration) > 0 && r.width && r.y < innerHeight && r.x < innerWidth && ![...hovers.keys()].includes(kind(el))) hovers.set(kind(el), path(el));
+  }
   return { list: [...kinds.values()], skipped, hovers: [...new Set(hovers.values())] };
 }
 
@@ -310,14 +322,14 @@ async function crawl(browser, target, options, scope) {
     return found;
   };
   const LIMIT = 24, first = await look([]), tried = first.list.slice(0, LIMIT), jobs = [];
-  for (const { where } of tried) jobs.push(`click ${where}`, `click ${where}; wait 60; click ${where}`);
+  for (const { where } of tried) jobs.push(`click ${where}`, `click ${where}; wait 60; click ${where}`, `click ${where}; wait 60; press Escape`);
   for (const where of new Set([...first.hovers.slice(0, 12), ...tried.map(c => c.where)])) jobs.push(`hover ${where}`);
   for (const by of [30, 60, 400]) jobs.push(`scroll ${by}`);
-  const faults = new Map(), known = first.list.map(c => c.where), nested = [];
+  const suspects = new Map(), known = first.list.map(c => c.where), nested = [];
   const attempt = async job => {
     const actions = parseActions(job), quiet = { ...options, actions, ms: 1000, shots: false, settle: 150 };
     let take;
-    try { take = await record(browser, target, quiet); } catch (error) { if (error.code === 2) return; throw error; }
+    try { take = await record(browser, target, quiet); } catch (error) { if (error.code === 2) return []; throw error; }
     const tracks = measure(take, 40), found = judge(tracks, take).filter(f => f.level === 'problem' && !(actions.length > 1 && f.text.startsWith('nothing visible')));
     if (actions.length === 1 && actions[0].verb === 'hover' && tracks.some(t => ['x', 'y'].some(k => Math.abs((t.channels[k]?.to ?? 0) - (t.channels[k]?.from ?? 0)) > 2))) {
       const edges = (await hoverEdges(browser, target, options, actions[0].rest)).filter(e => e.flips > 1);
@@ -328,21 +340,23 @@ async function crawl(browser, target, options, scope) {
       const calm = measure(await record(browser, target, { ...quiet, reducedMotion: true }), 40).filter(glides);
       if (calm.length) found.push({ text: `ignores reduced motion: ${calm.slice(0, 2).map(t => t.name).join(', ')}`, group: 'reduced' });
     }
-    for (const f of found) {
+    return found.map(f => ({
+      text: f.text, how: f.how ?? `--do "${job}"`, job,
       // The same fault seen through different controls is one fault.
-      const key = f.group ?? f.text.replace(/ at \d+ ms/, '').replace(/[-+]?\d+(\.\d+)?/g, '#').replace(/, right after.*/, '');
-      if (!faults.has(key)) faults.set(key, { text: f.text, how: f.how ?? `--do "${job}"`, times: 0 });
-      faults.get(key).times++;
-    }
+      key: f.group ?? f.text.replace(/ at \d+ ms/, '').replace(/[-+]?\d+(\.\d+)?/g, '#').replace(/, right after.*/, ''),
+    }));
   };
-  const drain = async list => { const queue = [...list]; await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await attempt(queue.shift()); })); };
+  const drain = async list => { const queue = [...list]; await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) for (const f of await attempt(queue.shift())) suspects.set(f.key, { ...f, times: (suspects.get(f.key)?.times ?? 0) + 1, ...(suspects.has(f.key) ? { text: suspects.get(f.key).text, how: suspects.get(f.key).how, job: suspects.get(f.key).job } : {}) }); })); };
   await drain(jobs);
   for (const { where } of tried) {
     const opened = (await look([{ verb: 'click', rest: where }], known)).list.slice(0, 3);
     for (const c of opened) { if (known.includes(c.where)) continue; known.push(c.where); nested.push(`click ${where}; wait 500; click ${c.where}`); }
   }
   await drain(nested.slice(0, 12));
-  return { faults: [...faults.values()], tried: tried.length, runs: jobs.length + Math.min(12, nested.length), left: first.list.length - tried.length + Math.max(0, nested.length - 12), skipped: first.skipped };
+  // Several recordings at once can starve each other, so a fault counts only if it comes back when recorded alone.
+  const faults = [];
+  for (const f of suspects.values()) if ((await attempt(f.job)).some(again => again.key === f.key)) faults.push({ text: f.text, how: f.how, times: f.times });
+  return { faults, tried: tried.length, runs: jobs.length + Math.min(12, nested.length), left: first.list.length - tried.length + Math.max(0, nested.length - 12), skipped: first.skipped };
 }
 
 const travel = t => Math.max(...t.rows.map(r => Math.hypot(r[0] - t.rows[0][0], r[1] - t.rows[0][1])));

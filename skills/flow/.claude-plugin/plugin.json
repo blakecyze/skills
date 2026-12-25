@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "flow",
   "displayName": "Flow",
-  "version": "3.0.0",
-  "description": "Refine interface layout, type, colour, controls, accessibility, copy, and motion in one scoped pass.",
+  "version": "4.0.0",
+  "description": "Interfaces an agent can see: layout measured on the rendered page, motion frame by frame, shaders on the GPU, sound on a meter.",
   "author": {
     "name": "Blake Cyze",
     "url": "https://cyze.dev"
@@ -12,13 +12,12 @@
   "repository": "https://github.com/blakecyze/skills",
   "license": "MIT",
   "keywords": [
+    "skills",
     "design",
     "ui",
-    "accessibility",
-    "design-system",
-    "flutter",
-    "react",
-    "wcag",
-    "design-tokens"
+    "motion",
+    "shaders",
+    "sound",
+    "accessibility"
   ]
 }

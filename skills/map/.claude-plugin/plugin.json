@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "map",
   "displayName": "Map",
-  "version": "1.0.0",
-  "description": "A git-ignored map of what search cannot answer: computed duplicates, one image register, the choices search gets wrong, and pages that know when they have gone stale.",
+  "version": "1.1.0",
+  "description": "Finds the copies of a thing and records which one is real, plus an image register and pages that know when they are stale.",
   "author": {
     "name": "Blake Cyze",
     "url": "https://cyze.dev"

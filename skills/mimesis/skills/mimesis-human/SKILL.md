@@ -1,6 +1,6 @@
 ---
 name: mimesis-human
-description: "Use when writing or fixing words people will read: humanise this, it screams AI, make it concise, punchier, more casual, blunter or warmer, match my voice, or follow this example post with real data. Covers X and LinkedIn posts, READMEs, changelogs, release notes, emails, and prompts for a model. Measures a draft against the person's own writing and its source facts. Not for interface design (mimesis-design) or code."
+description: "Use when writing or fixing words people will read: humanise this, it screams AI, make it concise, punchier, more casual, blunter or warmer, match my voice, or follow this example post with real data. Covers X and LinkedIn posts, READMEs, changelogs, release notes, emails, and prompts for a model. Measures a draft against the person's own writing and its source facts. Not for interface layout (flow) or code comments."
 argument-hint: "[text or file] [what it is for]"
 ---
 

@@ -25,7 +25,7 @@ node <skill>/scripts/foley.mjs look <recipe.json|kit|file.wav> --out <temp>/soun
 
 | The user says | Look at | Change |
 |---|---|---|
-| Too chime-y, dinging | pitched above 70% for more than 60 ms (often heard) or 250 ms (rarely) | Halve `decay`, raise `contact`, swap a strike for a `tone` that glides |
+| Too chime-y, dinging | pitched above 70% for more than 70 ms (often heard) or 250 ms (rarely) | Halve `decay`, raise `contact`, swap a strike for a `tone` that glides |
 | Annoying, overused | Where it plays | Remove it from repeated items first, then shorten and lower `level` by 4 |
 | Harsh, piercing | harsh above 60%, thin lines at 2 to 5 kHz | Lower `pitch`, then `hardness` |
 | Cheap, beepy | One flat line, no vertical smear | More partials, more `contact`, a quiet second layer an octave down |

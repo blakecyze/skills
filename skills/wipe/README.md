@@ -50,6 +50,6 @@ A receipt needs the first and last versions both measured on the same host and r
 
 The diff mode highlights changed pixels and gives no percentage. Wipe is not visual regression testing: it sets no thresholds and passes or fails nothing. Litmus owns QA.
 
-Validation scenarios live in `evals/evals.json`. They require judging actual agent work; static validation does not execute them. Unit tests run with `python3 -m unittest discover -s skills/wipe/tests -v` from the repository root.
+Unit tests run with `python3 -m unittest discover -s skills/wipe/tests -v` from the repository root.
 
 MIT. See [LICENSE](LICENSE).

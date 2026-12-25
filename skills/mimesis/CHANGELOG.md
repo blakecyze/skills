@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+- One skill, `mimesis-human`, replaces six.
+- Learn a voice from your own writing, compare drafts with it, and keep the profile outside the repo.
+- Flag numbers, names and quotes that the source notes do not contain.
+- New linter for current machine habits. The old linter and research notes are gone.
+
 ## 0.5.1
 
 - Fixed: SKILL.md frontmatter descriptions containing `: ` are now quoted, so strict YAML parsers (the `npx skills` CLI among them) stop rejecting every skill.

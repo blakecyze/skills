@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0
+
+- Rebuild `flow` around a script that renders the page at phone and desktop sizes, in light and dark, and draws a box round what is out of true.
+- Rebuild `flow-motion` around a strobe: it photographs an interaction frame by frame, or tries every control on a page and lists the faults.
+- Add `flow-shader`: see a shader, find its faults, measure its cost, and prove a faster version looks the same.
+- Add `flow-sound`: synthesise interface sounds from a recipe, then measure and draw them.
+- Fold in `flow-access`, the feedback guidance from Delight, and the source list from Yum. The mascot and streak skills are gone.
+
 ## 3.0.0
 
 - Expose a broad `flow` pass with optional scope, review/apply mode, and focus.

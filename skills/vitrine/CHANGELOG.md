@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Shorter description.
+
 ## 1.0.0
 
 - Audit a set of images for angle, crop, ground, and light, with named failures and concrete fixes.

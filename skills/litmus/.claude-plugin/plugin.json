@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "litmus",
   "displayName": "Litmus",
-  "version": "1.0.0",
-  "description": "Evidence-led QA passes for web and mobile, with focused intermittent-failure diagnosis.",
+  "version": "2.0.0",
+  "description": "Would your tests notice a bug, and is it really faster? Answers both by running them.",
   "author": {
     "name": "Blake Cyze",
     "url": "https://cyze.dev"
@@ -12,11 +12,10 @@
   "repository": "https://github.com/blakecyze/skills",
   "license": "MIT",
   "keywords": [
+    "skills",
     "testing",
-    "qa",
-    "regression",
-    "web",
-    "mobile",
-    "reliability"
+    "mutation-testing",
+    "flaky-tests",
+    "benchmark"
   ]
 }

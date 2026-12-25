@@ -1,0 +1,35 @@
+<!doctype html><html lang=en><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><title>Fern</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1c1a;--soft:#5f5b54;--card:#fff;--line:#e4e0d8;--accent:#1c5d3a;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141412;--fg:#f0ede6;--soft:#aaa59a;--card:#1e1e1b;--line:#33322d;--accent:#7fd1a0;--on:#10301e}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 Avenir Next,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+nav{display:flex;gap:28px}nav a{color:var(--soft);text-decoration:none;font-size:15px;padding:12px 0}nav a:hover{color:var(--fg)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;color:inherit;text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--on);text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600;font-size:16px;line-height:24px;transition:.2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px #0002}.btn.ghost{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--fg)}
+.hero{text-align:center;padding:96px 0 80px}.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.05;letter-spacing:-.02em;margin:0 auto 20px;max-width:14ch;text-wrap:balance}
+.hero p{color:var(--soft);font-size:20px;max-width:46ch;margin:0 auto 32px}.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card svg{display:block;margin-bottom:16px}.card h3{margin:0 0 8px;font-size:20px;line-height:1.3}.card p{margin:0;color:var(--soft)}
+.stats{display:flex;justify-content:space-between;padding:72px 0;gap:24px;flex-wrap:wrap}.stats b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}.stats span{color:var(--soft)}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}.tier{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+.tier.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.tier ul{list-style:none;padding:0;margin:20px 0 28px;color:var(--soft)}.tier li{padding:6px 0 6px 28px;position:relative}
+.tier li::before{content:"✓";position:absolute;left:0;color:var(--accent)}.tier .btn{margin-top:auto;justify-content:center}.tier h3{margin:0;font-size:20px}.amount{font-size:44px;font-weight:700;line-height:1.2;margin-top:8px}
+.pill{display:inline-block;background:var(--accent);color:var(--on);font-size:12px;line-height:16px;font-weight:700;padding:4px 10px;border-radius:99px;vertical-align:3px;margin-left:8px}
+.quote{background:linear-gradient(120deg,#123b27,#1d5b3c);color:#fff;border-radius:24px;padding:56px 48px;margin:80px 0}.quote blockquote{margin:0 0 24px;font-size:26px;line-height:1.35;max-width:32ch}.who{display:flex;gap:12px;align-items:center}.who img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.who small{display:block;opacity:.85}
+footer{border-top:1px solid var(--line);padding:48px 0;color:var(--soft);font-size:15px}footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}footer a{display:block;color:inherit;text-decoration:none;padding:4px 0}footer h4{margin:0 0 8px;color:var(--fg);font-size:15px}
+@media(max-width:700px){.cards,.price{grid-template-columns:1fr}nav{display:none}footer .wrap{grid-template-columns:1fr 1fr}.hero{padding:56px 0}.quote{padding:32px 24px}.stats{padding:48px 0}}
+</style>
+<header><div class=wrap><a class=logo href="#"><svg width=24 height=24 viewBox="0 0 24 24"><circle cx=12 cy=12 r=11 fill="#2c8a57"/></svg>Fern</a><nav><a href="#f">Features</a><a href="#p">Pricing</a><a href="#q">Stories</a><a href="#d">Docs</a></nav><a class=btn href="#p">Start free</a></div></header>
+<main class=wrap>
+<section class=hero><h1>Notes that grow with your garden</h1><p>Fern keeps every seed, bed and harvest in one calm place, and reminds you when the frost is coming.</p><div class=actions><a class=btn href="#p">Start free</a><a class="btn ghost" href="#f">See how it works <svg width=16 height=16 viewBox="0 0 16 16" fill=none stroke=currentColor stroke-width=2><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div></section>
+<section class=cards id=f><div class=card><svg width=32 height=32><rect width=32 height=32 rx=8 fill="#2c8a57"/></svg><h3>Plan each bed</h3><p>Draw the beds you have and see what fits, season by season.</p></div><div class=card><svg width=32 height=32><rect width=32 height=32 rx=8 fill="#c98b2b"/></svg><h3>Log with a photo</h3><p>Snap the plant. The date, weather and bed are filled in for you, so there is nothing to type.</p></div><div class=card><svg width=32 height=32><rect width=32 height=32 rx=8 fill="#3b6fb5"/></svg><h3>Frost alerts</h3><p>A quiet message the evening before.</p></div></section>
+<section class=stats><div><b>12,400</b><span>gardens</span></div><div><b>318</b><span>varieties</span></div><div><b>4.9</b><span>average rating</span></div><div><b>11</b><span>languages</span></div></section>
+<section id=p><h2>Pricing</h2><div class=price><div class=tier><h3>Seed</h3><div class=amount>£0</div><ul><li>One garden</li><li>Photo log</li></ul><a class="btn ghost" href="#1">Choose Seed</a></div><div class="tier hot"><h3>Bloom <span class=pill>Popular</span></h3><div class=amount>£4</div><ul><li>Unlimited gardens</li><li>Frost alerts for every place you grow in</li><li>Shared beds</li></ul><a class=btn href="#2">Choose Bloom</a></div><div class=tier><h3>Orchard</h3><div class=amount>£12</div><ul><li>Everything in Bloom</li><li>Team roles</li><li>Export</li></ul><a class="btn ghost" href="#3">Choose Orchard</a></div></div></section>
+<section class=quote id=q><blockquote>I stopped losing track of what I planted where. It feels like a notebook that remembers.</blockquote><div class=who><img src=good.png alt=""><div>Mara Lind<small>Allotment holder</small></div></div></section>
+</main>
+<footer><div class=wrap><div>Fern, made in Leeds.</div><div><h4>Product</h4><a href="#a">Features</a><a href="#b">Pricing</a><a href="#c">Changelog</a></div><div><h4>Help</h4><a href="#d">Guides</a><a href="#e">Contact</a></div><div><h4>Company</h4><a href="#g">About</a><a href="#h">Privacy</a><a href="#i">Terms</a></div></div></footer></html>

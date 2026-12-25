@@ -60,7 +60,7 @@ def ask(prompt, cwd, model, plugins, timeout, stop_on_skill=False):
                     seen["tools"] += 1
                     if block["name"] == "Skill":
                         seen["skills"].append(block["input"].get("skill", "").split(":")[-1])
-                    if stop_on_skill:
+                    if stop_on_skill and (seen["skills"] or seen["tools"] >= 4):
                         end()
             if event.get("type") == "result":
                 seen.update(answer=event.get("result") or "", cost=event.get("total_cost_usd", 0), turns=event.get("num_turns", 0),
@@ -117,8 +117,12 @@ def triggers(args):
     plugins = [p for p in sorted(PLUGINS.iterdir()) if (p / ".claude-plugin").exists()]
 
     def one(item):
-        with tempfile.TemporaryDirectory() as empty:
-            fired = ask(item["say"], empty, args.model, plugins, 120, stop_on_skill=True)["skills"]
+        with tempfile.TemporaryDirectory() as temp:
+            # "This page" and "this module" mean nothing in an empty folder.
+            project = Path(shutil.copytree(HERE / "small-project", Path(temp) / "notes-app"))
+            for command in (["init", "-q"], ["add", "-A"], ["-c", "user.name=dev", "-c", "user.email=dev@example.com", "commit", "-qm", "Search notes by tag"]):
+                subprocess.run(["git", *command], cwd=project, check=True)
+            fired = ask(item["say"], project, args.model, plugins, 120, stop_on_skill=True)["skills"]
         got = fired[0] if fired else None
         want = item["expect"]
         ok = got in want if isinstance(want, list) else got == want

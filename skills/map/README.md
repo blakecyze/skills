@@ -48,6 +48,4 @@ The Claude Code plugin adds a session-start line when pages are out of date, and
 - `map/` is local. A fresh clone has no map until someone runs the skill, and nothing that ships may depend on it.
 - Search tools skip ignored folders, so search it by naming the path: `rg term map/`.
 
-Validation scenarios live in `evals/evals.json`. They require judging actual agent work; static validation does not execute them.
-
 MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,1 @@
+{ "name": "notes-app", "version": "1.4.0", "type": "module", "scripts": { "test": "node --test", "dev": "python3 -m http.server 4173" } }

@@ -1,21 +1,20 @@
 {
   "name": "kanso",
-  "version": "0.7.0",
-  "description": "Claude Code skills that keep AI-written code short and honest. Delete before you add, earn every line.",
+  "version": "1.0.0",
+  "description": "The working loop around code: prove a fix reached the page, prove a line is needed, write an AGENTS.md that is true.",
   "author": {
     "name": "Blake Cyze",
     "url": "https://cyze.dev"
   },
-  "homepage": "https://github.com/blakecyze/kanso",
-  "repository": "https://github.com/blakecyze/kanso",
+  "homepage": "https://github.com/blakecyze/skills",
+  "repository": "https://github.com/blakecyze/skills",
   "license": "MIT",
   "keywords": [
-    "claude-code",
     "skills",
-    "code-quality",
-    "anti-slop",
-    "refactor",
     "code-review",
-    "maintainability"
+    "debugging",
+    "agents-md",
+    "refactoring",
+    "commits"
   ]
 }

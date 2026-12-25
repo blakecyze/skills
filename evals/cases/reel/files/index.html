@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Field Notes</title>
+<style>
+:root{--ink:#1d2a24;--paper:#f4f1e8;--moss:#2f6b4f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:28px 56px}
+h1{font-size:28px;margin:0}button{font:inherit;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:var(--moss);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:0 56px}
+.card{background:#fff;border-radius:16px;padding:20px;border:1px solid #e3ddcc;cursor:pointer;transition:transform .25s,box-shadow .25s;text-align:left;color:var(--ink)}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #1d2a2422}
+.sw{height:110px;border-radius:10px;margin-bottom:14px}
+.card h3{margin:0 0 4px}.card p{margin:0;color:#657068;font-size:15px}
+.card.new{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.back{position:fixed;inset:0;background:#1d2a2466;display:grid;place-items:center;opacity:0;visibility:hidden;transition:.3s}
+.back.open{opacity:1;visibility:visible}
+.modal{width:460px;background:#fff;border-radius:18px;padding:26px;transform:translateY(20px) scale(.97);transition:.3s}
+.open .modal{transform:none}
+label{display:block;font-size:14px;margin:12px 0 4px;color:#657068}
+input{width:100%;font:inherit;padding:11px;border:1px solid #cfc8b4;border-radius:10px}
+.row{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.ghost{background:#eee9da;color:var(--ink)}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr;padding:0 28px;gap:16px}header{padding:24px 28px}.sw{height:130px}}
+</style></head><body>
+<header><h1>Field Notes</h1><button id="new">New sighting</button></header>
+<div class="grid" id="grid"></div>
+<div class="back" id="back"><form class="modal" id="dialog">
+<h2 style="margin:0">New sighting</h2>
+<label for="title">Species</label><input id="title" autocomplete="off">
+<label for="place">Where</label><input id="place" autocomplete="off">
+<div class="row"><button type="button" class="ghost" id="cancel">Cancel</button><button id="save">Save sighting</button></div>
+</form></div>
+<script>
+const g=document.getElementById('grid'),b=document.getElementById('back'),f=document.getElementById('dialog');
+function add(t,p,c,first){const e=document.createElement('button');e.className='card';e.innerHTML=`<div class="sw" style="background:${c}"></div><h3></h3><p></p>`;e.querySelector('h3').textContent=t;e.querySelector('p').textContent=p;if(first){e.classList.add('new');g.prepend(e)}else g.append(e)}
+add('Grey heron','Canal lock, 7:10 am','linear-gradient(135deg,#8ea3b0,#dfe6ea)');
+add('Kingfisher','Mill stream, noon','linear-gradient(135deg,#0e7c86,#f29e4c)');
+add('Barn owl','Lower meadow, dusk','linear-gradient(135deg,#c9a66b,#f6ecd9)');
+const open=()=>{b.classList.add('open');setTimeout(()=>title.focus(),50)},close=()=>b.classList.remove('open');
+document.getElementById('new').onclick=open;document.getElementById('cancel').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='n'&&!b.classList.contains('open')){e.preventDefault();open()}});
+f.onsubmit=e=>{e.preventDefault();add(title.value||'Unnamed',place.value||'Somewhere','linear-gradient(135deg,#2f6b4f,#a8d5ba)',true);f.reset();close()};
+</script></body></html>
