@@ -360,7 +360,8 @@ async function crawl(browser, target, options, scope) {
 }
 
 const travel = t => Math.max(...t.rows.map(r => Math.hypot(r[0] - t.rows[0][0], r[1] - t.rows[0][1])));
-const glides = t => travel(t) > 24 && ['x', 'y'].some(k => t.channels[k]?.ms > 50);
+// Opening and closing instantly also takes time from end to end, so count the frames that move and not the milliseconds.
+const glides = t => travel(t) > 24 && t.rows.filter((r, i) => i && Math.hypot(r[0] - t.rows[i - 1][0], r[1] - t.rows[i - 1][1]) > 0.5).length > 3;
 
 const INK = ['#e4472b', '#1f6feb', '#0f9d6b', '#b7791f'];
 
@@ -400,7 +401,7 @@ function sheetHtml(take, tracks, found, title, [vw, vh]) {
   <ul>${found.slice(0, 8).map(f => `<li class=${f.level}>${f.level === 'problem' ? '✕' : '·'} ${escapeHtml(f.text)}</li>`).join('') || '<li>Nothing measured looks wrong.</li>'}</ul>`;
 }
 
-await main(HELP, ['real', 'json', 'all'], async args => {
+if (import.meta.main ?? process.argv[1]?.endsWith('strobe.mjs')) await main(HELP, ['real', 'json', 'all'], async args => {
   const [target] = args._;
   if (!target) throw new Fail('Name a URL or file.', 2);
   if (!args.do && !args.edges && !args.all) throw new Fail('Use --all to try everything, or --do "click .button" for one interaction.', 2);
