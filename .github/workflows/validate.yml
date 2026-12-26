@@ -41,12 +41,21 @@ jobs:
           node-version: 22
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install pillow
 
+      # Every file runs, each with its own limit, so one that hangs cannot hide the others.
       - name: Python tests
         run: |
+          failed=
           for tests in skills/*/tests/* skills/wipe/tests skills/map/tests; do
-            if ls "$tests"/test_*.py > /dev/null 2>&1; then python3 -m unittest discover -s "$tests"; fi
+            ls "$tests"/test_*.py > /dev/null 2>&1 || continue
+            echo "== $tests"; timeout 240 python3 -m unittest discover -s "$tests" || failed="$failed $tests"
           done
+          test -z "$failed" || { echo "Failed:$failed"; exit 1; }
 
       - name: Node tests
         if: always()
-        run: node --test --test-concurrency=1 skills/*/tests/*/*.test.mjs
+        run: |
+          failed=
+          for file in skills/*/tests/*/*.test.mjs; do
+            echo "== $file"; timeout 240 node --test --test-reporter=spec "$file" || failed="$failed $file"
+          done
+          test -z "$failed" || { echo "Failed:$failed"; exit 1; }
