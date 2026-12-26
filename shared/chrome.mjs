@@ -173,11 +173,19 @@ async function openPage({ send, listeners }, { width = 1280, height = 800, dpr =
       if (bad) throw new Fail(`In the page: ${bad.exception?.description ?? bad.text}`);
       return result.value;
     },
-    async shot({ clip, format = 'png', quality, full = false } = {}) {
-      const { data } = await cdp('Page.captureScreenshot', {
-        format, quality, captureBeyondViewport: full, clip: clip && { scale: 1, ...clip }, optimizeForSpeed: format === 'png' && !full,
-      });
-      return Buffer.from(data, 'base64');
+    async shot({ clip, format = 'png', quality, full = false, fast = format === 'png' && !full } = {}) {
+      const params = { format, quality, captureBeyondViewport: full, clip: clip && { scale: 1, ...clip }, optimizeForSpeed: fast };
+      // With several pages open, Chrome on Linux can leave one behind the others waiting for a frame that never comes. Bring it forward and ask again.
+      for (let tries = 0; ; tries++) {
+        const asked = cdp('Page.captureScreenshot', params);
+        if (tries === 3) return Buffer.from((await asked).data, 'base64');
+        let timer;
+        const late = new Promise(ok => { timer = setTimeout(ok, 15000); });
+        const answer = await Promise.race([asked, late]).finally(() => clearTimeout(timer));
+        if (answer) return Buffer.from(answer.data, 'base64');
+        asked.catch(() => {});
+        await cdp('Page.bringToFront');
+      }
     },
     mouse: (type, x, y, extra = {}) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'none', pointerType: 'mouse', ...extra }),
     close: () => send('Target.closeTarget', { targetId }),
