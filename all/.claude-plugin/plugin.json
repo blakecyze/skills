@@ -1,0 +1,26 @@
+{
+  "name": "all",
+  "version": "1.0.0",
+  "description": "All nine libraries in one install.",
+  "author": {
+    "name": "Blake Cyze",
+    "url": "https://cyze.dev"
+  },
+  "homepage": "https://github.com/blakecyze/skills",
+  "repository": "https://github.com/blakecyze/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills"
+  ],
+  "dependencies": [
+    "flow",
+    "kanso",
+    "litmus",
+    "map",
+    "mimesis",
+    "overnight",
+    "reel",
+    "vitrine",
+    "wipe"
+  ]
+}

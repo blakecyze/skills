@@ -10,6 +10,7 @@ All notable changes to kanso are recorded here. Format follows [Keep a Changelog
 - Fold `kanso-pr` into `kanso-commit`, which now commits when asked instead of asking again.
 - Shorten `kanso-handoff`. It keeps your corrections in your own words.
 - Remove `kanso-task` and `kanso-prompting`. Prompts for models are covered by `mimesis-human`.
+- Keep every removed skill in `deprecated/`. `/plugin install retired@cyze` brings them back.
 
 ## [0.7.0] — 2026-11-04
 

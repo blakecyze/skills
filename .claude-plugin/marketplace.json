@@ -7,6 +7,15 @@
   },
   "plugins": [
     {
+      "name": "all",
+      "source": "./all",
+      "description": "All nine libraries in one install.",
+      "category": "engineering",
+      "tags": [
+        "bundle"
+      ]
+    },
+    {
       "name": "kanso",
       "source": "./skills/kanso",
       "description": "The working loop around code: prove a fix reached the page, prove a line is needed, write an AGENTS.md that is true.",
@@ -112,11 +121,42 @@
         "iteration",
         "video"
       ]
+    },
+    {
+      "name": "swarm",
+      "source": "./deprecated/swarm",
+      "description": "Deprecated, and still works. Seven skills for splitting work across agents under a cost ceiling.",
+      "category": "deprecated",
+      "tags": [
+        "deprecated"
+      ]
+    },
+    {
+      "name": "delight",
+      "source": "./deprecated/delight",
+      "description": "Deprecated, and still works. Product feedback, mascots, and streaks. Feedback now lives in flow.",
+      "category": "deprecated",
+      "tags": [
+        "deprecated"
+      ]
+    },
+    {
+      "name": "yum",
+      "source": "./deprecated/yum",
+      "description": "Deprecated, and still works. Finds and compares design references. Now part of flow.",
+      "category": "deprecated",
+      "tags": [
+        "deprecated"
+      ]
+    },
+    {
+      "name": "retired",
+      "source": "./deprecated/retired",
+      "description": "Deprecated, and still work. The kanso, mimesis, flow, and litmus skills that newer ones replaced, for anyone who still wants them.",
+      "category": "deprecated",
+      "tags": [
+        "deprecated"
+      ]
     }
-  ],
-  "renames": {
-    "delight": "flow",
-    "yum": "flow",
-    "swarm": null
-  }
+  ]
 }

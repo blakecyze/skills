@@ -1,0 +1,16 @@
+{
+  "name": "retired",
+  "version": "1.0.0",
+  "description": "Deprecated, and still work. The kanso, mimesis, flow, and litmus skills that newer ones replaced, for anyone who still wants them.",
+  "author": {
+    "name": "Blake Cyze",
+    "url": "https://cyze.dev"
+  },
+  "homepage": "https://github.com/blakecyze/skills",
+  "repository": "https://github.com/blakecyze/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "deprecated"
+  ]
+}

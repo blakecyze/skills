@@ -30,6 +30,6 @@ Needs Node 22 and any Chromium browser. Installs nothing.
 
 ## Moving from 3.x
 
-`flow-access` is now a reference inside `flow`, along with the feedback advice from Delight and the source list from Yum. The token scanners and their default scale are gone: Flow measures the page and leaves your scale alone. Remove the old folders if your installer leaves them behind.
+`flow-access` is now a reference inside `flow`, along with the feedback advice from Delight and the source list from Yum. The token scanners and their default scale are gone: Flow measures the page and leaves your scale alone. The old skills still work and are kept in `deprecated/` at the top of this repository. Your installer may leave the old folders behind, and you can remove them.
 
 MIT. See [LICENSE](LICENSE).

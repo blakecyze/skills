@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "delight",
+  "version": "1.0.1",
+  "description": "Deprecated, and still works. Product feedback, mascots, and streaks. Feedback now lives in flow.",
+  "author": {
+    "name": "Blake Cyze",
+    "url": "https://cyze.dev"
+  },
+  "homepage": "https://github.com/blakecyze/skills",
+  "repository": "https://github.com/blakecyze/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "deprecated"
+  ]
+}
