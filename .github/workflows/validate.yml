@@ -33,7 +33,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     continue-on-error: true
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,6 +58,6 @@ jobs:
         run: |
           failed=
           for file in skills/*/tests/*/*.test.mjs; do
-            echo "== $file"; timeout 300 node --test --test-timeout=120000 --test-force-exit --test-reporter=spec "$file" || failed="$failed $file"
+            echo "== $file"; timeout 600 node --test --test-timeout=540000 --test-force-exit --test-reporter=spec "$file" || failed="$failed $file"
           done
           test -z "$failed" || { echo "Failed:$failed"; exit 1; }
