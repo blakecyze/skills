@@ -86,15 +86,18 @@ export async function launch({ args = [] } = {}) {
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.id) {
-      const { ok, no, method } = waiting.get(message.id) ?? {};
+      const { ok, no, method, timer } = waiting.get(message.id) ?? {};
       waiting.delete(message.id);
+      clearTimeout(timer);
       if (message.error) no?.(new Fail(`${method}: ${message.error.message}`)); else ok?.(message.result);
     } else for (const listener of [...listeners]) listener(message);
   };
   socket.onclose = () => { for (const { no } of waiting.values()) no(new Fail('The browser closed unexpectedly.')); };
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
     const id = ++nextId;
-    waiting.set(id, { ok, no, method });
+    // A browser that stops answering ends in an error that names the request, never in a tool that hangs.
+    const timer = setTimeout(() => { waiting.delete(id); no(new Fail(`The browser gave no answer to ${method} in 3 minutes.`)); }, 180000).unref();
+    waiting.set(id, { ok, no, method, timer });
     socket.send(JSON.stringify({ id, method, params, sessionId }));
   });
   return {
