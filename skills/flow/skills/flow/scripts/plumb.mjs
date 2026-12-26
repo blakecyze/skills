@@ -65,10 +65,7 @@ function switchTheme(theme) {
 }
 
 /** A fast lossless screenshot, for measuring rather than looking. */
-async function pixels(page, clip, beyond = false) {
-  const { data } = await page.cdp('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, captureBeyondViewport: beyond, clip: { scale: 1, ...clip } });
-  return decodePng(Buffer.from(data, 'base64'));
-}
+const pixels = async (page, clip, beyond = false) => decodePng(await page.shot({ clip, full: beyond, fast: true }));
 /** Every colour the page computes. Compared between themes, because pictures differ whenever something is animating. */
 const palette = page => page.eval(() => {
   const read = el => { const s = getComputedStyle(el); return [s.color, s.backgroundColor, s.backgroundImage, s.borderTopColor, s.boxShadow, s.fill, s.filter, el.currentSrc].join(); };
