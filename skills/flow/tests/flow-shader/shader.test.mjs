@@ -162,11 +162,12 @@ describe('the recipes work', { skip: !chrome && 'no Chromium browser' }, () => {
   test('the canvas snippet runs, stops offscreen, and holds still for reduced motion', async () => {
     const page = put('mount.html', `<body style="margin:0"><canvas id=c style="display:block;width:300px;height:200px"></canvas><div style="height:3000px"></div><script type=module>${js.replace('export function', 'function')}
       window.n = 0; window.t = []; window.stop = mount(c, gl => (w, h, s) => { n++; t.push(s); window.size = [w, h]; }, { still: 7 });</script>`);
-    const browser = await launch();
+    const browser = await launch({ args: process.env.SHADER_SOFTWARE ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] });
     try {
       const nap = ms => new Promise(r => setTimeout(r, ms));
       const p = await browser.page({ width: 800, height: 600, dpr: 3 });
       await p.goto(page, { settle: 600 });
+      for (let i = 0; i < 40 && !(await p.eval(() => window.n) > 5); i++) await nap(250);
       assert.ok(await p.eval(() => window.n) > 5);
       assert.deepEqual(await p.eval(() => window.size), [450, 300]);
       await p.eval(() => scrollTo(0, 2000)); await nap(300);
