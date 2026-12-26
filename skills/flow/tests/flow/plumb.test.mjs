@@ -24,9 +24,10 @@ function png(width, height, paint) {
 let queue = Promise.resolve();
 const run = (...args) => (queue = queue.then(() => start(args)));
 const start = args => new Promise(ok => {
-  const child = spawn(process.execPath, [script, ...args]);
+  const child = spawn(process.execPath, [script, ...args]), began = Date.now();
   let out = '', err = '';
   child.stdout.on('data', d => { out += d; }); child.stderr.on('data', d => { err += d; });
+  child.on('exit', code => { if (process.env.CI) console.error(`plumb ${args[0].split('/').pop()}: exit ${code} after ${Date.now() - began} ms ${err.slice(0, 300)}`); });
   child.on('close', code => ok({ code, out, err }));
 });
 
