@@ -53,9 +53,11 @@ jobs:
 
       - name: Node tests
         if: always()
+        env:
+          SHADER_SOFTWARE: 1  # no graphics card here, so draw on the CPU
         run: |
           failed=
           for file in skills/*/tests/*/*.test.mjs; do
-            echo "== $file"; timeout 240 node --test --test-reporter=spec "$file" || failed="$failed $file"
+            echo "== $file"; timeout 300 node --test --test-timeout=120000 --test-force-exit --test-reporter=spec "$file" || failed="$failed $file"
           done
           test -z "$failed" || { echo "Failed:$failed"; exit 1; }
