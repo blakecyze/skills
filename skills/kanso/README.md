@@ -27,6 +27,6 @@ In Claude Code a small hook also lints each file as it is edited. It is silent w
 
 ## Moving from 0.x
 
-`kanso-nuclear`, `kanso-refactor`, `kanso-council` and `kanso-principles` are now part of `kanso-audit`, and `kanso-pr` is part of `kanso-commit`. `kanso-task` and `kanso-prompting` are gone: current models do this unprompted. Remove the old folders if your installer leaves them behind.
+`kanso-nuclear`, `kanso-refactor`, `kanso-council` and `kanso-principles` are now part of `kanso-audit`, and `kanso-pr` is part of `kanso-commit`. `kanso-task` and `kanso-prompting` are gone: current models do this unprompted. The old skills still work and are kept in `deprecated/` at the top of this repository. Your installer may leave the old folders behind, and you can remove them.
 
 MIT. See [LICENSE](LICENSE).

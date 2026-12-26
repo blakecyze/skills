@@ -16,7 +16,7 @@ jobs:
       - run: pip install pyyaml
 
       - name: Skills are valid and stand alone
-        run: python3 scripts/validate-portable-skills.py skills/*
+        run: python3 scripts/validate-portable-skills.py skills/* deprecated/*/
 
       - name: Manifests, README links, and shared copies
         run: |
@@ -24,7 +24,7 @@ jobs:
           node scripts/sync-shared.mjs --check
 
       - name: Prose passes its own linter
-        run: python3 skills/mimesis/skills/mimesis-human/scripts/lint.py README.md skills/*/README.md
+        run: python3 skills/mimesis/skills/mimesis-human/scripts/lint.py README.md deprecated/README.md skills/*/README.md
 
       - name: Keep temporary research out of Git
         run: test -z "$(git ls-files -- references)"

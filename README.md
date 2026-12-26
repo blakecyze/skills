@@ -14,20 +14,14 @@ These skills give them the missing senses. Most come with a small script that me
 npx skills@latest add blakecyze/skills
 ```
 
-Or in Claude Code, take the libraries you want:
+That works for Claude Code, Codex, Gemini, Cursor, and most other agents. In Claude Code you can use plugins instead, which can update themselves:
 
 ```
 /plugin marketplace add blakecyze/skills
-/plugin install flow@cyze
-/plugin install kanso@cyze
-/plugin install litmus@cyze
-/plugin install mimesis@cyze
-/plugin install reel@cyze
-/plugin install overnight@cyze
-/plugin install wipe@cyze
-/plugin install map@cyze
-/plugin install vitrine@cyze
+/plugin install all@cyze
 ```
+
+For one library, swap `all` for its name: `flow`, `kanso`, `litmus`, `mimesis`, `reel`, `overnight`, `wipe`, `map`, or `vitrine`.
 
 Then talk normally. There are no commands to learn.
 
@@ -109,6 +103,15 @@ Asked in plain words, Sonnet picked the right skill, or rightly picked none, for
 
 ## Coming from an older version
 
-Thirty-seven skills became eighteen. Delight and Yum are now part of Flow. Swarm is no longer here, since current agents plan and delegate on their own, and it lives on in [its own repository](https://github.com/blakecyze/swarm). Each library's changelog says where its pieces went.
+Thirty-seven skills became eighteen. The other old ones are in [deprecated](deprecated/README.md): they still work, a normal install leaves them out, and that page says what replaced each and how to get one back.
+
+To move a full install over, add the new ones, then remove the old ones you no longer want:
+
+```bash
+npx skills@latest add blakecyze/skills
+npx skills@latest remove
+```
+
+If you installed for your whole computer, add `-g` to both.
 
 MIT. See [LICENSE](LICENSE).

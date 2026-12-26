@@ -6,7 +6,7 @@
 - Rebuild `flow-motion` around a strobe: it photographs an interaction frame by frame, or tries every control on a page and lists the faults.
 - Add `flow-shader`: see a shader, find its faults, measure its cost, and prove a faster version looks the same.
 - Add `flow-sound`: synthesise interface sounds from a recipe, then measure and draw them.
-- Fold in `flow-access`, the feedback guidance from Delight, and the source list from Yum. The mascot and streak skills are gone.
+- Fold in `flow-access`, the feedback guidance from Delight, and the source list from Yum. All the old skills are kept in `deprecated/`, including the mascot and streak ones.
 
 ## 3.0.0
 
