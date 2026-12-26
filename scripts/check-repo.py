@@ -23,11 +23,11 @@ for name in sorted(set(present) & set(listed)):
         errors.append(f"{name}: plugin.json calls itself {manifest['name']}")
     if manifest["description"] != listed[name]["description"]:
         errors.append(f"{name}: the marketplace and plugin.json describe it differently")
-    if library.parent.name == "skills" and f"## {manifest['version']}" not in (library / "CHANGELOG.md").read_text():
+    if library.parent == ROOT / "skills" and f"## {manifest['version']}" not in (library / "CHANGELOG.md").read_text():
         errors.append(f"{name}: no changelog entry for {manifest['version']}")
 
 bundle = json.loads((ROOT / "all/.claude-plugin/plugin.json").read_text())["dependencies"]
-if bundle != sorted(name for name, library in present.items() if library.parent.name == "skills"):
+if bundle != sorted(name for name, library in present.items() if library.parent == ROOT / "skills"):
     errors.append("all: does not install exactly the libraries in skills/")
 
 readme = (ROOT / "README.md").read_text()
