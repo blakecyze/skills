@@ -117,7 +117,7 @@ class Reports(Project):
 
     def test_tests_that_clash_run_one_copy_at_a_time(self):
         lock = self.temp / 'lock'
-        out = self.run_it(f'mkdir "{lock}" && sleep 0.2 && {PY}; r=$?; rmdir "{lock}" 2>/dev/null; exit $r', '--file', 'lib.py', '--lines', '1-2')
+        out = self.run_it(f'"{sys.executable}" -c "import os, sys; os.mkdir(sys.argv[1])" "{lock}" && sleep 0.5 && {PY}; r=$?; rmdir "{lock}" 2>/dev/null; exit $r', '--file', 'lib.py', '--lines', '1-2')
         self.assertIn('1 at a time', out)
 
     def test_hung_bug_counts_as_caught(self):
